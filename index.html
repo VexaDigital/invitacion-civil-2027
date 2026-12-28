@@ -173,7 +173,7 @@
       text-align: center;
       padding: 16px;
       box-shadow: 0 10px 26px rgba(34, 48, 33, 0.14);
-      transform: translateY(0) rotateX(0deg) scale(0.97);
+      transform: translateY(0) scale(0.97);
       transition: transform 1.95s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 1.5s ease;
     }
 
@@ -218,6 +218,7 @@
       pointer-events: none;
       border-radius: 10px;
       overflow: hidden;
+      transition: opacity 0.5s ease;
     }
 
     .flap-left {
@@ -252,8 +253,10 @@
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
       transform: rotateX(0deg);
-      transition: transform 0.95s cubic-bezier(0.32, 0, 0.2, 1), z-index 0.05s linear 0.42s, opacity 0.8s ease;
+      backface-visibility: hidden;
+      transition: transform 0.9s cubic-bezier(0.32, 0, 0.2, 1), opacity 0.55s ease;
       z-index: 5;
+      pointer-events: none;
       filter: drop-shadow(0 6px 10px rgba(56, 78, 55, 0.16));
       border-top-left-radius: 10px;
       border-top-right-radius: 10px;
@@ -261,15 +264,23 @@
 
     .envelope-wrapper.open .envelope-flap {
       transform: rotateX(180deg);
-      z-index: 1;
+      opacity: 0;
+      z-index: 0;
     }
 
-    .envelope-wrapper.fade-base .envelope-flap { opacity: 0; }
+    /* Carta limpia por encima de cualquier solapa al salir */
+    .envelope-wrapper.card-emerge .envelope-flap {
+      opacity: 0;
+      visibility: hidden;
+    }
 
-    /* Salida lenta y con presencia 3D */
+    .envelope-wrapper.card-emerge .envelope-front {
+      z-index: 3;
+    }
+
     .envelope-wrapper.card-emerge .envelope-card {
-      z-index: 9;
-      transform: translateY(-92%) rotateX(5deg) scale(1.12);
+      z-index: 20;
+      transform: translateY(-92%) scale(1.12);
       box-shadow: 0 32px 75px rgba(34, 48, 33, 0.28);
     }
 
@@ -304,6 +315,7 @@
     .envelope-wrapper.open .wax-seal {
       opacity: 0;
       transform: translate(-50%, -50%) scale(1.35);
+      pointer-events: none;
       animation: none;
     }
 
@@ -555,6 +567,117 @@
       letter-spacing: 1.5px;
       text-transform: uppercase;
       color: var(--primary);
+    }
+
+    /* ================= LIBRO DE VISITAS ================= */
+    .guestbook-form {
+      margin-top: 20px;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      border: 1px solid #cbd7ca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 93, 78, 0.12);
+    }
+
+    .field-textarea {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    .guestbook-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-wand {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-send {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .guestbook-list {
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .wish-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      box-shadow: 0 4px 14px rgba(45, 58, 44, 0.04);
+    }
+
+    .wish-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .wish-author {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .wish-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .wish-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.55;
     }
 
     /* Modal Caja de Regalos */
@@ -823,6 +946,23 @@
       <p class="detail-note">Su presencia será el mejor regalo que podríamos recibir.</p>
     </section>
 
+    <!-- ================= LIBRO DE VISITAS ================= -->
+    <section class="reveal">
+      <h2 class="section-title">Libro de Visitas</h2>
+      <p class="detail-note">Déjanos unas palabras o buenos deseos para esta nueva etapa.</p>
+
+      <form class="guestbook-form" onsubmit="addWish(event)">
+        <input id="wish-name" class="field-input" type="text" placeholder="Ingresa tu nombre*" required maxlength="60" />
+        <textarea id="wish-message" class="field-textarea" placeholder="Escribe tus deseos*" required maxlength="320"></textarea>
+        <div class="guestbook-toolbar">
+          <button type="button" class="btn-wand" onclick="fillSampleWish()" title="Sugerir un deseo" aria-label="Sugerir un deseo">🪄</button>
+          <button type="submit" class="btn-send">Enviar deseos</button>
+        </div>
+      </form>
+
+      <div class="guestbook-list" id="guestbook-list"></div>
+    </section>
+
     <section class="reveal">
       <h2 class="section-title">Confirmación</h2>
       <p class="detail-note">Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.</p>
@@ -842,7 +982,6 @@
       <div class="modal-body">
         <div class="bank-badge">Cuenta Bancaria · Fernanda &amp; César</div>
         <div class="qr-box">
-          <!-- QR visual decorativo; cámbialo por tu QR real cuando tengas la CLABE definitiva -->
           <canvas id="qr-canvas" width="150" height="150"></canvas>
         </div>
         <p class="detail-note" style="margin-bottom: 10px;">
@@ -883,7 +1022,6 @@
       const envelope = document.getElementById("envelope");
       const overlay = document.getElementById("envelope-overlay");
 
-      // 1. Ocultar textos y abrir solapa
       overlay.classList.add("opening");
       envelope.classList.add("open");
 
@@ -893,13 +1031,9 @@
         musicBtn.textContent = "♫";
       }).catch(() => {});
 
-      // 2. La carta sale despacio con presencia 3D
       setTimeout(() => envelope.classList.add("card-emerge"), 520);
-
-      // 3. Desvanecer la base del sobre mientras la carta ya está arriba
       setTimeout(() => envelope.classList.add("fade-base"), 1750);
 
-      // 4. Transición circular suave hacia la invitación
       setTimeout(() => {
         document.body.classList.add("opened");
         overlay.classList.add("reveal-wipe");
@@ -920,6 +1054,82 @@
         musicBtn.textContent = "♪";
       }
     }
+
+    // Libro de visitas (localStorage)
+    const STORAGE_KEY = "deseos_boda_fernanda_cesar_2027";
+    const sampleWishes = [
+      "Muchas felicidades, Fernanda y César. Que su hogar siempre esté lleno de amor, paciencia y alegría.",
+      "Les deseamos una vida juntos increíble; qué emoción acompañarlos en su boda civil.",
+      "Que cada día sea motivo para volver a elegirse. ¡Enhorabuena!"
+    ];
+
+    function formatNow() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function loadWishes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderWishes() {
+      const list = document.getElementById("guestbook-list");
+      const wishes = loadWishes();
+
+      if (!wishes.length) {
+        list.innerHTML = `<p class="detail-note" style="text-align:center;">Aún no hay mensajes. ¡Sé el primero en escribir!</p>`;
+        return;
+      }
+
+      list.innerHTML = wishes.map((w) => `
+        <article class="wish-card">
+          <div class="wish-top">
+            <strong class="wish-author">${escapeHtml(w.name)}</strong>
+            <span class="wish-date">${escapeHtml(w.date)}</span>
+          </div>
+          <p class="wish-text">${escapeHtml(w.message)}</p>
+        </article>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fillSampleWish() {
+      const ta = document.getElementById("wish-message");
+      const pick = sampleWishes[Math.floor(Math.random() * sampleWishes.length)];
+      ta.value = pick;
+      ta.focus();
+    }
+
+    function addWish(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("wish-name");
+      const msgInput = document.getElementById("wish-message");
+      const name = nameInput.value.trim();
+      const message = msgInput.value.trim();
+      if (!name || !message) return;
+
+      const wishes = loadWishes();
+      wishes.unshift({ name, message, date: formatNow() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes.slice(0, 60)));
+
+      nameInput.value = "";
+      msgInput.value = "";
+      renderWishes();
+    }
+
+    renderWishes();
 
     // Modal Caja de Regalos
     function openGiftModal() {
