@@ -156,11 +156,21 @@
       overflow: visible;
     }
 
-    .envelope-card {
+    /* Capa de humo: detrás de la carta (z-index 3), encima del fondo del sobre */
+    #smoke-layer {
       position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Carta interior: siempre nítida y por encima del humo al salir (z-index 6) */
+    .envelope-card {
+      position: relative;
       left: 6%;
-      right: 6%;
-      bottom: 6%;
+      width: 88%;
+      bottom: -94%;
       height: 86%;
       background: linear-gradient(180deg, #ffffff 0%, #f8fbf7 100%);
       border: 1px solid #d5e0d4;
@@ -172,17 +182,35 @@
       justify-content: center;
       text-align: center;
       padding: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
+      box-shadow: 0 14px 34px rgba(34, 48, 33, 0.16);
+      overflow: hidden;
+      transform: translateY(0) rotateX(0deg) scale(0.96);
+      transition:
+        transform 1.15s cubic-bezier(0.18, 0.9, 0.28, 1),
+        box-shadow 0.9s ease;
     }
 
     .envelope-card::before {
       content: "";
       position: absolute;
       inset: 7px;
-      border: 1px solid rgba(184, 155, 107, 0.45);
+      border: 1px solid rgba(184, 155, 107, 0.55);
       border-radius: 5px;
       pointer-events: none;
+    }
+
+    /* Brillo dorado que cruza la carta cuando emerge */
+    .envelope-card::after {
+      content: "";
+      position: absolute;
+      top: -40%;
+      left: -120%;
+      width: 65%;
+      height: 180%;
+      background: linear-gradient(110deg, transparent, rgba(255, 248, 226, 0.72), transparent);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      opacity: 0;
     }
 
     .envelope-card span {
@@ -212,7 +240,7 @@
     .envelope-front {
       position: absolute;
       inset: 0;
-      z-index: 3;
+      z-index: 4;
       pointer-events: none;
       border-radius: 10px;
       overflow: hidden;
@@ -251,7 +279,7 @@
       transform-origin: top center;
       transform: rotateX(0deg);
       transition: transform 0.72s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.05s linear 0.32s;
-      z-index: 4;
+      z-index: 5;
       filter: drop-shadow(0 6px 10px rgba(56, 78, 55, 0.16));
       border-top-left-radius: 10px;
       border-top-right-radius: 10px;
@@ -262,9 +290,21 @@
       z-index: 1;
     }
 
-    .envelope-wrapper.open .envelope-card {
-      transform: translateY(-58%) scale(1.03);
-      z-index: 4;
+    /* Fase 2: cuando termina la mayor parte del humo, la carta emerge nítida */
+    .envelope-wrapper.card-emerge .envelope-card {
+      z-index: 7;
+      transform: translateY(-148%) rotateX(4deg) scale(1.06);
+      box-shadow: 0 26px 60px rgba(34, 48, 33, 0.24);
+    }
+
+    .envelope-wrapper.card-emerge .envelope-card::after {
+      opacity: 1;
+      animation: cardSheen 1.1s ease forwards;
+    }
+
+    @keyframes cardSheen {
+      0% { left: -120%; }
+      100% { left: 160%; }
     }
 
     .wax-seal {
@@ -283,7 +323,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 5;
+      z-index: 6;
       box-shadow: 0 8px 22px rgba(72, 57, 30, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.5);
       border: 2px solid rgba(255, 255, 255, 0.55);
       overflow: hidden;
@@ -336,31 +376,40 @@
       50% { opacity: 1; }
     }
 
-    /* ================= HUMO Y DESTELLOS ================= */
+    /* ================= HUMO VISIBLE (DETRÁS DE LA CARTA) ================= */
     .smoke-puff {
-      position: fixed;
-      width: 120px;
-      height: 120px;
+      position: absolute;
+      width: 128px;
+      height: 128px;
       border-radius: 50%;
       pointer-events: none;
-      z-index: 10001;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(232, 242, 231, 0.36) 48%, rgba(232, 242, 231, 0) 75%);
-      filter: blur(14px);
+      background:
+        radial-gradient(circle at 38% 38%,
+          rgba(255, 255, 255, 0.96) 0%,
+          rgba(213, 227, 212, 0.78) 42%,
+          rgba(168, 193, 167, 0.28) 68%,
+          rgba(168, 193, 167, 0) 85%);
+      filter: blur(10px);
+      mix-blend-mode: multiply;
+      opacity: 0;
       transform: translate(-50%, -50%) scale(0.35);
-      animation: smokeRise var(--dur, 2.2s) cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+      animation: smokePlume var(--dur, 1.9s) cubic-bezier(0.18, 0.82, 0.35, 1) forwards;
     }
 
-    @keyframes smokeRise {
+    @keyframes smokePlume {
       0% {
         opacity: 0;
         transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
       }
-      22% {
-        opacity: 0.85;
+      20% {
+        opacity: 0.92;
+      }
+      65% {
+        opacity: 0.58;
       }
       100% {
         opacity: 0;
-        transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% - var(--sy, 220px))) scale(var(--sc, 2.8)) rotate(var(--rot, 25deg));
+        transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% - var(--sy, 170px))) scale(var(--sc, 2.5)) rotate(var(--rot, 30deg));
       }
     }
 
@@ -371,7 +420,7 @@
       border-radius: 50%;
       pointer-events: none;
       z-index: 10002;
-      animation: flyParticle 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: flyParticle 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes flyParticle {
@@ -392,9 +441,9 @@
       z-index: 9998;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.96) 0%, rgba(231, 241, 230, 0.92) 55%, rgba(249, 251, 248, 0.98) 100%);
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.95) 0%, rgba(231, 241, 230, 0.9) 55%, rgba(249, 251, 248, 0.98) 100%);
       backdrop-filter: blur(12px);
-      transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     #page-transition.active {
@@ -738,6 +787,7 @@
     <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
       <div class="envelope-shadow"></div>
       <div class="envelope-base">
+        <div id="smoke-layer"></div>
         <div class="envelope-card">
           <span>Nos casamos</span>
           <h3>Fernanda &amp; César</h3>
@@ -894,49 +944,51 @@
     const music = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const transitionLayer = document.getElementById("page-transition");
+    const smokeLayer = document.getElementById("smoke-layer");
     let opened = false;
 
-    function launchSmoke(originX, originY) {
-      for (let i = 0; i < 14; i++) {
+    function launchSmoke() {
+      smokeLayer.innerHTML = "";
+      const total = 18;
+      for (let i = 0; i < total; i++) {
         const puff = document.createElement("span");
         puff.className = "smoke-puff";
-        const offsetX = (Math.random() - 0.5) * 160;
-        const sx = (Math.random() - 0.5) * 150 + "px";
-        const sy = 150 + Math.random() * 190 + "px";
-        const sc = (2.1 + Math.random() * 1.9).toFixed(2);
-        const rot = ((Math.random() - 0.5) * 70).toFixed(0) + "deg";
-        const dur = (1.8 + Math.random() * 1.1).toFixed(2) + "s";
+        const spread = (i / (total - 1) - 0.5) * 260;
+        const sx = (spread * 0.75 + (Math.random() - 0.5) * 55).toFixed(0) + "px";
+        const sy = (120 + Math.random() * 120).toFixed(0) + "px";
+        const sc = (2.1 + Math.random() * 1.4).toFixed(2);
+        const rot = ((Math.random() - 0.5) * 80).toFixed(0) + "deg";
+        const dur = (1.55 + Math.random() * 0.55).toFixed(2) + "s";
 
-        puff.style.left = (originX + offsetX) + "px";
-        puff.style.top = (originY - 25) + "px";
+        puff.style.left = (180 + spread * 0.45) + "px";
+        puff.style.top = "36px";
         puff.style.setProperty("--sx", sx);
         puff.style.setProperty("--sy", sy);
         puff.style.setProperty("--sc", sc);
         puff.style.setProperty("--rot", rot);
         puff.style.setProperty("--dur", dur);
-        puff.style.animationDelay = (i * 0.065) + "s";
+        puff.style.animationDelay = (i * 0.055) + "s";
 
-        document.body.appendChild(puff);
-        setTimeout(() => puff.remove(), 3100);
+        smokeLayer.appendChild(puff);
       }
     }
 
     function launchSparkles(originX, originY) {
       const colors = ["#b89b6b", "#e0c99d", "#ffffff", "#9bb59a", "#d4b886"];
-      for (let i = 0; i < 26; i++) {
+      for (let i = 0; i < 24; i++) {
         const dot = document.createElement("span");
         dot.className = "sparkle";
-        const angle = (Math.PI * 2 * i) / 26 + Math.random() * 0.25;
-        const distance = 70 + Math.random() * 150;
+        const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.25;
+        const distance = 65 + Math.random() * 130;
         const dx = Math.cos(angle) * distance + "px";
-        const dy = Math.sin(angle) * distance - 50 + "px";
+        const dy = Math.sin(angle) * distance - 40 + "px";
         dot.style.left = originX + "px";
         dot.style.top = originY + "px";
         dot.style.background = colors[i % colors.length];
         dot.style.setProperty("--dx", dx);
         dot.style.setProperty("--dy", dy);
         document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 1350);
+        setTimeout(() => dot.remove(), 1300);
       }
     }
 
@@ -952,7 +1004,7 @@
 
       els.forEach((el, idx) => {
         if (idx < 2) {
-          setTimeout(() => el.classList.add("visible"), 220 + idx * 140);
+          setTimeout(() => el.classList.add("visible"), 200 + idx * 140);
         }
         observer.observe(el);
       });
@@ -968,12 +1020,11 @@
       const centerX = sealRect.left + sealRect.width / 2;
       const centerY = sealRect.top + sealRect.height / 2;
 
+      // 1. Se abre el sello y la solapa
       overlay.classList.add("opening");
       envelope.classList.add("open");
 
-      launchSmoke(centerX, centerY);
-      launchSparkles(centerX, centerY);
-
+      // Música al abrir
       music.volume = 0.6;
       music.play().then(() => {
         musicBtn.classList.add("playing");
@@ -982,20 +1033,31 @@
         musicBtn.textContent = "♪";
       });
 
-      // Transición de niebla/luz hacia la invitación
+      // 2. Sale el humo visible detrás de la carta
+      setTimeout(() => {
+        launchSmoke();
+      }, 280);
+
+      // 3. Cuando el humo ya va terminando, emerge la carta con brillo y destellos
+      setTimeout(() => {
+        envelope.classList.add("card-emerge");
+        launchSparkles(centerX, centerY - 50);
+      }, 1450);
+
+      // 4. Transición de niebla/luz hacia toda la invitación
       setTimeout(() => {
         transitionLayer.classList.add("active");
-      }, 950);
+      }, 2450);
 
       setTimeout(() => {
         document.body.classList.add("opened");
         overlay.classList.add("hidden");
         setupScrollReveal();
-      }, 1350);
+      }, 2850);
 
       setTimeout(() => {
         transitionLayer.classList.remove("active");
-      }, 1950);
+      }, 3450);
     }
 
     function toggleMusic() {
