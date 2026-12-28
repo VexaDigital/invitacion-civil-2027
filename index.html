@@ -10,7 +10,7 @@
   <meta property="og:url" content="https://vexadigital.github.io/invitacion-civil-2027/" />
   <meta property="og:title" content="Nuestra Boda Civil — Fernanda &amp; César" />
   <meta property="og:description" content="Marzo 2027 · Toca el sobre para abrir nuestra invitación y ver todos los detalles." />
-  <meta property="og:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&h=630&q=80" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=80" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Nuestra Boda Civil — Fernanda &amp; César" />
   <meta name="twitter:description" content="Marzo 2027 · Toca el sobre para abrir nuestra invitación y ver todos los detalles." />
-  <meta name="twitter:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&h=630&q=80" />
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=80" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -751,15 +751,24 @@
     .wish-text { font-size: 13px; color: var(--text); line-height: 1.55; white-space: pre-line; }
 
     /* ================= CONFIRMACIÓN POR WHATSAPP ================= */
+    .rsvp-kicker {
+      font-size: 10px;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
     .rsvp-buttons {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
     }
 
     .rsvp-btn {
-      padding: 12px 14px;
+      padding: 13px 14px;
       border-radius: 12px;
       font-family: 'Montserrat', sans-serif;
       font-size: 12px;
@@ -767,7 +776,7 @@
       letter-spacing: 0.8px;
       cursor: pointer;
       border: 1px solid var(--primary);
-      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .rsvp-btn.yes {
@@ -783,31 +792,6 @@
     .rsvp-btn.active {
       box-shadow: 0 0 0 3px rgba(184, 155, 107, 0.45);
       transform: translateY(-1px);
-    }
-
-    .rsvp-preview {
-      font-size: 12px;
-      color: var(--muted);
-      background: #fff;
-      border: 1px dashed var(--accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-
-    .btn-wa-send {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 13px 20px;
-      border-radius: 50px;
-      background: var(--primary-dark);
-      color: #fff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
     }
 
     /* Modal Caja de Regalos */
@@ -1120,19 +1104,16 @@
     <!-- ================= CONFIRMACIÓN POR WHATSAPP ================= -->
     <section class="reveal">
       <h2 class="section-title">Confirmación</h2>
-      <p class="detail-note">Elige tu respuesta y envíala por WhatsApp a <strong>+52 1 33 2512 4665</strong>.</p>
+      <p class="detail-note">Toca una opción para enviar tu respuesta por WhatsApp a <strong>+52 1 33 2512 4665</strong>.</p>
 
       <div class="rsvp-box">
-        <input id="rsvp-name" class="field-input" type="text" placeholder="Tu nombre completo (opcional)" maxlength="70" oninput="updateRsvpLink()" />
+        <div class="rsvp-kicker">Pase de Invitados · Marzo 2027</div>
+        <input id="rsvp-name" class="field-input" type="text" placeholder="Tu nombre completo (opcional)" maxlength="70" />
 
         <div class="rsvp-buttons">
-          <button type="button" id="btn-attend-yes" class="rsvp-btn yes active" onclick="setAttendance('yes')">Sí, asistiré</button>
-          <button type="button" id="btn-attend-no" class="rsvp-btn no" onclick="setAttendance('no')">No asistiré</button>
+          <button type="button" id="btn-attend-yes" class="rsvp-btn yes" onclick="sendRsvp('yes')">Sí, asistiré</button>
+          <button type="button" id="btn-attend-no" class="rsvp-btn no" onclick="sendRsvp('no')">No asistiré</button>
         </div>
-
-        <div class="rsvp-preview" id="rsvp-preview"></div>
-
-        <a id="wa-rsvp-link" href="#" target="_blank" rel="noopener" class="btn-wa-send">Confirmar por WhatsApp</a>
       </div>
     </section>
 
@@ -1164,11 +1145,33 @@
   </div>
 
   <script>
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+
     const music = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     let opened = false;
-    let attendanceChoice = "yes";
     const WA_PHONE = "5213325124665";
+
+    function resetToStart() {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+
+    window.addEventListener("DOMContentLoaded", resetToStart);
+    window.addEventListener("pageshow", (e) => {
+      resetToStart();
+      if (e.persisted) {
+        opened = false;
+        document.body.classList.remove("opened");
+        const overlay = document.getElementById("envelope-overlay");
+        const envelope = document.getElementById("envelope");
+        overlay?.classList.remove("opening", "reveal-wipe", "hidden");
+        envelope?.classList.remove("open", "card-emerge", "fade-base");
+      }
+    });
 
     function createPetals() {
       const layer = document.getElementById("petals-layer");
@@ -1192,6 +1195,7 @@
     function openInvitation() {
       if (opened) return;
       opened = true;
+      resetToStart();
 
       const envelope = document.getElementById("envelope");
       const overlay = document.getElementById("envelope-overlay");
@@ -1209,6 +1213,7 @@
       setTimeout(() => envelope.classList.add("fade-base"), 1750);
 
       setTimeout(() => {
+        resetToStart();
         document.body.classList.add("opened");
         overlay.classList.add("reveal-wipe");
       }, 2400);
@@ -1228,24 +1233,18 @@
       }
     }
 
-    function setAttendance(choice) {
-      attendanceChoice = choice;
-      document.getElementById("btn-attend-yes")?.classList.toggle("active", choice === "yes");
-      document.getElementById("btn-attend-no")?.classList.toggle("active", choice === "no");
-      updateRsvpLink();
-    }
-
-    function updateRsvpLink() {
+    function sendRsvp(choice) {
       const nameVal = (document.getElementById("rsvp-name")?.value || "").trim();
       const quien = nameVal ? `Soy ${nameVal}. ` : "";
-      const text = attendanceChoice === "yes"
+      const text = choice === "yes"
         ? `Hola Fernanda y César, ${quien}¡SÍ ASISTIRÉ a su boda civil en marzo 2027! 💍`
         : `Hola Fernanda y César, ${quien}por esta ocasión NO PODRÉ ASISTIR a su boda civil, pero les mando mis mejores deseos.`;
 
-      const preview = document.getElementById("rsvp-preview");
-      const link = document.getElementById("wa-rsvp-link");
-      if (preview) preview.textContent = text;
-      if (link) link.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`;
+      document.getElementById("btn-attend-yes")?.classList.toggle("active", choice === "yes");
+      document.getElementById("btn-attend-no")?.classList.toggle("active", choice === "no");
+
+      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`;
+      window.location.href = url;
     }
 
     const sampleWishes = [
@@ -1333,7 +1332,6 @@
     }
 
     createPetals();
-    updateRsvpLink();
     updateCountdown();
     setInterval(updateCountdown, 1000);
   </script>
