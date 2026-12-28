@@ -31,9 +31,6 @@
       --surface: #ffffff;
       --primary: #4f5d4e;
       --accent: #b89b6b;
-      --accent-light: #e0c99d;
-      --pastel-1: #e4efe3;
-      --pastel-2: #cfe0cf;
       --pastel-3: #bdd2bc;
       --pastel-4: #a8c1a7;
       --text: #2e2e2e;
@@ -41,11 +38,7 @@
       --border: #dfe7de;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Montserrat', sans-serif;
@@ -56,9 +49,7 @@
       overflow: hidden;
     }
 
-    body.opened {
-      overflow: auto;
-    }
+    body.opened { overflow: auto; }
 
     /* ================= SOBRE INTERACTIVO ================= */
     #envelope-overlay {
@@ -76,21 +67,22 @@
 
     #envelope-overlay.hidden {
       opacity: 0;
-      transform: scale(1.12);
+      transform: scale(1.08);
       visibility: hidden;
       pointer-events: none;
     }
 
     .envelope-header {
       text-align: center;
-      transition: opacity 0.45s ease, transform 0.55s ease;
       margin-bottom: 34px;
+      transition: opacity 0.45s ease, transform 0.55s ease;
     }
 
     #envelope-overlay.opening .envelope-header,
     #envelope-overlay.opening .envelope-hint {
       opacity: 0;
       transform: translateY(-14px);
+      pointer-events: none;
     }
 
     .envelope-subtitle {
@@ -108,7 +100,6 @@
       font-size: 34px;
       color: var(--primary);
       font-weight: 600;
-      letter-spacing: 0.5px;
     }
 
     .envelope-wrapper {
@@ -126,9 +117,7 @@
       50% { transform: translateY(-7px); }
     }
 
-    .envelope-wrapper.open {
-      animation: none;
-    }
+    .envelope-wrapper.open { animation: none; }
 
     .envelope-shadow {
       position: absolute;
@@ -141,11 +130,6 @@
       transition: transform 0.8s ease, opacity 0.8s ease;
     }
 
-    .envelope-wrapper.open .envelope-shadow {
-      transform: scale(0.9);
-      opacity: 0.4;
-    }
-
     .envelope-base {
       position: relative;
       width: 100%;
@@ -153,24 +137,15 @@
       background: linear-gradient(160deg, var(--pastel-3), var(--pastel-4));
       border-radius: 10px;
       box-shadow: 0 24px 55px rgba(56, 78, 55, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-      overflow: visible;
+      overflow: hidden;
     }
 
-    /* Capa de humo: detrás de la carta (z-index 3), encima del fondo del sobre */
-    #smoke-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-      overflow: visible;
-    }
-
-    /* Carta interior: siempre nítida y por encima del humo al salir (z-index 6) */
+    /* Carta bien anclada dentro del sobre */
     .envelope-card {
-      position: relative;
+      position: absolute;
       left: 6%;
-      width: 88%;
-      bottom: -94%;
+      right: 6%;
+      bottom: 6%;
       height: 86%;
       background: linear-gradient(180deg, #ffffff 0%, #f8fbf7 100%);
       border: 1px solid #d5e0d4;
@@ -182,12 +157,9 @@
       justify-content: center;
       text-align: center;
       padding: 16px;
-      box-shadow: 0 14px 34px rgba(34, 48, 33, 0.16);
-      overflow: hidden;
-      transform: translateY(0) rotateX(0deg) scale(0.96);
-      transition:
-        transform 1.15s cubic-bezier(0.18, 0.9, 0.28, 1),
-        box-shadow 0.9s ease;
+      box-shadow: 0 10px 26px rgba(34, 48, 33, 0.14);
+      transform: translateY(0) scale(0.97);
+      transition: transform 1.05s cubic-bezier(0.18, 0.9, 0.28, 1), box-shadow 0.9s ease;
     }
 
     .envelope-card::before {
@@ -197,20 +169,6 @@
       border: 1px solid rgba(184, 155, 107, 0.55);
       border-radius: 5px;
       pointer-events: none;
-    }
-
-    /* Brillo dorado que cruza la carta cuando emerge */
-    .envelope-card::after {
-      content: "";
-      position: absolute;
-      top: -40%;
-      left: -120%;
-      width: 65%;
-      height: 180%;
-      background: linear-gradient(110deg, transparent, rgba(255, 248, 226, 0.72), transparent);
-      transform: skewX(-20deg);
-      pointer-events: none;
-      opacity: 0;
     }
 
     .envelope-card span {
@@ -242,8 +200,6 @@
       inset: 0;
       z-index: 4;
       pointer-events: none;
-      border-radius: 10px;
-      overflow: hidden;
     }
 
     .flap-left {
@@ -290,21 +246,11 @@
       z-index: 1;
     }
 
-    /* Fase 2: cuando termina la mayor parte del humo, la carta emerge nítida */
+    /* La carta sube por encima de las solapas laterales y por delante del humo */
     .envelope-wrapper.card-emerge .envelope-card {
       z-index: 7;
-      transform: translateY(-148%) rotateX(4deg) scale(1.06);
-      box-shadow: 0 26px 60px rgba(34, 48, 33, 0.24);
-    }
-
-    .envelope-wrapper.card-emerge .envelope-card::after {
-      opacity: 1;
-      animation: cardSheen 1.1s ease forwards;
-    }
-
-    @keyframes cardSheen {
-      0% { left: -120%; }
-      100% { left: 160%; }
+      transform: translateY(-56%) scale(1.04);
+      box-shadow: 0 24px 55px rgba(34, 48, 33, 0.24);
     }
 
     .wax-seal {
@@ -326,31 +272,13 @@
       z-index: 6;
       box-shadow: 0 8px 22px rgba(72, 57, 30, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.5);
       border: 2px solid rgba(255, 255, 255, 0.55);
-      overflow: hidden;
       transition: opacity 0.35s ease, transform 0.35s ease;
       animation: pulseSeal 2.2s ease-in-out infinite;
-    }
-
-    .wax-seal::after {
-      content: "";
-      position: absolute;
-      top: -50%;
-      left: -80%;
-      width: 55%;
-      height: 200%;
-      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-      transform: rotate(25deg);
-      animation: shimmer 3.2s infinite;
     }
 
     @keyframes pulseSeal {
       0%, 100% { transform: translate(-50%, -50%) scale(1); }
       50% { transform: translate(-50%, -50%) scale(1.07); }
-    }
-
-    @keyframes shimmer {
-      0% { left: -80%; }
-      45%, 100% { left: 140%; }
     }
 
     .envelope-wrapper.open .wax-seal {
@@ -368,87 +296,30 @@
       font-weight: 500;
       opacity: 0.85;
       transition: opacity 0.45s ease, transform 0.55s ease;
-      animation: blinkHint 2.2s ease-in-out infinite;
     }
 
-    @keyframes blinkHint {
-      0%, 100% { opacity: 0.55; }
-      50% { opacity: 1; }
-    }
-
-    /* ================= HUMO VISIBLE (DETRÁS DE LA CARTA) ================= */
-    .smoke-puff {
-      position: absolute;
-      width: 128px;
-      height: 128px;
-      border-radius: 50%;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 38% 38%,
-          rgba(255, 255, 255, 0.96) 0%,
-          rgba(213, 227, 212, 0.78) 42%,
-          rgba(168, 193, 167, 0.28) 68%,
-          rgba(168, 193, 167, 0) 85%);
-      filter: blur(10px);
-      mix-blend-mode: multiply;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.35);
-      animation: smokePlume var(--dur, 1.9s) cubic-bezier(0.18, 0.82, 0.35, 1) forwards;
-    }
-
-    @keyframes smokePlume {
-      0% {
-        opacity: 0;
-        transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
-      }
-      20% {
-        opacity: 0.92;
-      }
-      65% {
-        opacity: 0.58;
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% - var(--sy, 170px))) scale(var(--sc, 2.5)) rotate(var(--rot, 30deg));
-      }
-    }
-
-    .sparkle {
+    /* ================= HUMO BLANCO REALISTA (CANVAS) ================= */
+    #smoke-canvas {
       position: fixed;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
-      z-index: 10002;
-      animation: flyParticle 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 10000;
     }
 
-    @keyframes flyParticle {
-      0% {
-        opacity: 1;
-        transform: translate(0, 0) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--dx), var(--dy)) scale(0.3);
-      }
-    }
-
-    /* Cortina de transición hacia la invitación */
+    /* Cortina de transición */
     #page-transition {
       position: fixed;
       inset: 0;
       z-index: 9998;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.95) 0%, rgba(231, 241, 230, 0.9) 55%, rgba(249, 251, 248, 0.98) 100%);
-      backdrop-filter: blur(12px);
-      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.96) 0%, rgba(244, 249, 243, 0.94) 65%, #f9fbf8 100%);
+      transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    #page-transition.active {
-      opacity: 1;
-    }
+    #page-transition.active { opacity: 1; }
 
     /* ================= INVITACIÓN ================= */
     .container {
@@ -459,21 +330,19 @@
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
       overflow: hidden;
       opacity: 0;
-      transform: translateY(28px) scale(0.985);
-      filter: blur(8px);
-      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), filter 1s ease;
+      transform: translateY(24px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
     }
 
     body.opened .container {
       opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0);
+      transform: translateY(0);
     }
 
     .reveal {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(20px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
     }
 
     .reveal.visible {
@@ -481,15 +350,10 @@
       transform: translateY(0);
     }
 
-    .header-img {
-      width: 100%;
-      height: 230px;
-      object-fit: cover;
-      display: block;
-    }
+    .header-img { width: 100%; height: 230px; object-fit: cover; display: block; }
 
     .hero {
-      padding: 46px 28px 46px;
+      padding: 46px 28px;
       text-align: center;
       background: linear-gradient(180deg, #eff5ee 0%, #f9fbf8 100%);
       border-bottom: 1px solid var(--border);
@@ -514,20 +378,8 @@
       margin-bottom: 10px;
     }
 
-    .ampersand {
-      font-style: italic;
-      font-weight: 400;
-      color: var(--accent);
-      font-size: 40px;
-      margin: 0 6px;
-    }
-
-    .subtitle {
-      font-size: 14px;
-      color: var(--muted);
-      letter-spacing: 1px;
-      margin-bottom: 24px;
-    }
+    .ampersand { font-style: italic; font-weight: 400; color: var(--accent); font-size: 40px; margin: 0 6px; }
+    .subtitle { font-size: 14px; color: var(--muted); letter-spacing: 1px; margin-bottom: 24px; }
 
     .date-pill {
       display: inline-block;
@@ -539,129 +391,29 @@
       font-weight: 600;
       color: var(--primary);
       background: #fff;
-      letter-spacing: 1px;
     }
 
-    section {
-      padding: 46px 28px;
-      text-align: center;
-      border-bottom: 1px solid var(--border);
-    }
+    section { padding: 46px 28px; text-align: center; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--primary); margin-bottom: 14px; font-weight: 600; }
+    .quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 21px; color: var(--muted); line-height: 1.5; }
 
-    section:last-of-type {
-      border-bottom: none;
-    }
+    .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
+    .time-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 6px; }
+    .time-value { display: block; font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: var(--primary); line-height: 1; }
+    .time-label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-top: 6px; }
 
-    .section-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 32px;
-      color: var(--primary);
-      margin-bottom: 14px;
-      font-weight: 600;
-    }
+    .detail-card { background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 22px 20px; margin-top: 16px; }
+    .detail-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+    .detail-value { font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+    .detail-note { font-size: 13px; color: var(--muted); }
 
-    .quote {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 21px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .witness-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
+    .witness-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--primary); font-weight: 600; line-height: 1.3; }
 
-    .countdown {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 24px;
-    }
-
-    .time-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 6px;
-    }
-
-    .time-value {
-      display: block;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 30px;
-      font-weight: 600;
-      color: var(--primary);
-      line-height: 1;
-    }
-
-    .time-label {
-      display: block;
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .detail-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 20px;
-      margin-top: 16px;
-    }
-
-    .detail-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .detail-value {
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .detail-note {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .witness-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .witness-name {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 22px;
-      color: var(--primary);
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .timeline {
-      position: relative;
-      text-align: left;
-      margin: 24px auto 0;
-      max-width: 380px;
-      padding-left: 26px;
-      border-left: 2px solid var(--border);
-    }
-
-    .timeline-item {
-      position: relative;
-      margin-bottom: 24px;
-    }
-
-    .timeline-item:last-child {
-      margin-bottom: 0;
-    }
-
+    .timeline { position: relative; text-align: left; margin: 24px auto 0; max-width: 380px; padding-left: 26px; border-left: 2px solid var(--border); }
+    .timeline-item { position: relative; margin-bottom: 24px; }
+    .timeline-item:last-child { margin-bottom: 0; }
     .timeline-item::before {
       content: "";
       position: absolute;
@@ -674,56 +426,13 @@
       border: 3px solid var(--surface);
       box-shadow: 0 0 0 1px var(--accent);
     }
+    .timeline-time { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+    .timeline-event { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--primary); font-weight: 600; line-height: 1.2; margin: 2px 0; }
+    .timeline-desc { font-size: 13px; color: var(--muted); }
 
-    .timeline-time {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .timeline-event {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 22px;
-      color: var(--primary);
-      font-weight: 600;
-      line-height: 1.2;
-      margin: 2px 0;
-    }
-
-    .timeline-desc {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .btn {
-      display: inline-block;
-      margin-top: 20px;
-      padding: 13px 28px;
-      border-radius: 50px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-outline {
-      background-color: transparent;
-      border: 1px solid var(--primary);
-      color: var(--primary);
-    }
+    .btn { display: inline-block; margin-top: 20px; padding: 13px 28px; border-radius: 50px; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; }
+    .btn-primary { background-color: var(--primary); color: #ffffff; }
+    .btn-outline { background-color: transparent; border: 1px solid var(--primary); color: var(--primary); }
 
     #music-btn {
       position: fixed;
@@ -743,38 +452,17 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
       z-index: 1000;
     }
+    body.opened #music-btn { display: flex; }
+    #music-btn.playing { animation: spinSlow 6s linear infinite; }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
-    body.opened #music-btn {
-      display: flex;
-    }
-
-    #music-btn.playing {
-      animation: spinSlow 6s linear infinite;
-    }
-
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    footer {
-      text-align: center;
-      padding: 28px 20px 36px;
-      background: #eff5ee;
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 1px;
-    }
-
-    footer strong {
-      color: var(--primary);
-      font-weight: 600;
-    }
+    footer { text-align: center; padding: 28px 20px 36px; background: #eff5ee; font-size: 12px; color: var(--muted); }
+    footer strong { color: var(--primary); }
   </style>
 </head>
 <body>
 
-  <!-- ================= TRANSICIÓN ENTRE SOBRE E INVITACIÓN ================= -->
+  <canvas id="smoke-canvas"></canvas>
   <div id="page-transition"></div>
 
   <!-- ================= SOBRE INTERACTIVO ================= -->
@@ -787,7 +475,6 @@
     <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
       <div class="envelope-shadow"></div>
       <div class="envelope-base">
-        <div id="smoke-layer"></div>
         <div class="envelope-card">
           <span>Nos casamos</span>
           <h3>Fernanda &amp; César</h3>
@@ -818,69 +505,45 @@
 
     <header class="hero reveal">
       <div class="badge">Save the Date · Boda Civil</div>
-      <h1 class="names">
-        Fernanda <span class="ampersand">&amp;</span> César
-      </h1>
+      <h1 class="names">Fernanda <span class="ampersand">&amp;</span> César</h1>
       <p class="subtitle">¡Nos casamos por lo civil!</p>
       <div class="date-pill">Marzo 2027</div>
     </header>
 
     <section class="reveal">
-      <p class="quote">
-        “Comenzamos una nueva etapa juntos y nos encantaría compartir este momento tan especial contigo.”
-      </p>
+      <p class="quote">“Comenzamos una nueva etapa juntos y nos encantaría compartir este momento tan especial contigo.”</p>
       <div class="countdown" aria-label="Cuenta regresiva">
-        <div class="time-box">
-          <span class="time-value" id="days">--</span>
-          <span class="time-label">Días</span>
-        </div>
-        <div class="time-box">
-          <span class="time-value" id="hours">--</span>
-          <span class="time-label">Hrs</span>
-        </div>
-        <div class="time-box">
-          <span class="time-value" id="minutes">--</span>
-          <span class="time-label">Min</span>
-        </div>
-        <div class="time-box">
-          <span class="time-value" id="seconds">--</span>
-          <span class="time-label">Seg</span>
-        </div>
+        <div class="time-box"><span class="time-value" id="days">--</span><span class="time-label">Días</span></div>
+        <div class="time-box"><span class="time-value" id="hours">--</span><span class="time-label">Hrs</span></div>
+        <div class="time-box"><span class="time-value" id="minutes">--</span><span class="time-label">Min</span></div>
+        <div class="time-box"><span class="time-value" id="seconds">--</span><span class="time-label">Seg</span></div>
       </div>
     </section>
 
     <section class="reveal">
       <h2 class="section-title">Detalles del Evento</h2>
-
       <div class="detail-card">
         <div class="detail-label">Fecha y Hora</div>
         <div class="detail-value">Marzo 2027 · Por confirmar</div>
         <div class="detail-note">Muy pronto compartiremos el día y horario exactos</div>
       </div>
-
       <div class="detail-card">
         <div class="detail-label">Ceremonia Civil y Recepción</div>
         <div class="detail-value">Terraza (ubicación por confirmar)</div>
-        <div class="detail-note">
-          La ceremonia se llevará a cabo ahí mismo en la terraza con la presencia del juez del Registro Civil, seguida del festejo.
-        </div>
-        <a href="#" class="btn btn-outline" onclick="alert('Muy pronto agregaremos la ubicación exacta de la terraza.'); return false;">
-          Ver mapa (próximamente)
-        </a>
+        <div class="detail-note">La ceremonia se llevará a cabo ahí mismo en la terraza con la presencia del juez del Registro Civil, seguida del festejo.</div>
+        <a href="#" class="btn btn-outline" onclick="alert('Muy pronto agregaremos la ubicación exacta de la terraza.'); return false;">Ver mapa (próximamente)</a>
       </div>
     </section>
 
     <section class="reveal">
       <h2 class="section-title">Nuestros Testigos</h2>
       <p class="detail-note">Quienes nos acompañan y dan fe de nuestra unión.</p>
-
       <div class="witness-grid">
         <div class="detail-card">
           <div class="detail-label">Por parte de la Novia (Fernanda)</div>
           <div class="witness-name">Nombre Testigo 1</div>
           <div class="witness-name">Nombre Testigo 2</div>
         </div>
-
         <div class="detail-card">
           <div class="detail-label">Por parte del Novio (César)</div>
           <div class="witness-name">Nombre Testigo 1</div>
@@ -892,120 +555,114 @@
     <section class="reveal">
       <h2 class="section-title">Itinerario</h2>
       <p class="detail-note">Horarios tentativos · Se confirmarán junto con la fecha exacta.</p>
-
       <div class="timeline">
-        <div class="timeline-item">
-          <div class="timeline-time">Por definir</div>
-          <div class="timeline-event">Recepción de invitados</div>
-          <div class="timeline-desc">Bienvenida en la terraza.</div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-time">Por definir</div>
-          <div class="timeline-event">Ceremonia Civil</div>
-          <div class="timeline-desc">Lectura del acta y firmas con el juez del Registro Civil.</div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-time">Por definir</div>
-          <div class="timeline-event">Brindis y fotos</div>
-          <div class="timeline-desc">Celebración con familia y amigos.</div>
-        </div>
-
-        <div class="timeline-item">
-          <div class="timeline-time">Por definir</div>
-          <div class="timeline-event">Comida y festejo</div>
-          <div class="timeline-desc">A disfrutar juntos en la terraza.</div>
-        </div>
+        <div class="timeline-item"><div class="timeline-time">Por definir</div><div class="timeline-event">Recepción de invitados</div><div class="timeline-desc">Bienvenida en la terraza.</div></div>
+        <div class="timeline-item"><div class="timeline-time">Por definir</div><div class="timeline-event">Ceremonia Civil</div><div class="timeline-desc">Lectura del acta y firmas con el juez del Registro Civil.</div></div>
+        <div class="timeline-item"><div class="timeline-time">Por definir</div><div class="timeline-event">Brindis y fotos</div><div class="timeline-desc">Celebración con familia y amigos.</div></div>
+        <div class="timeline-item"><div class="timeline-time">Por definir</div><div class="timeline-event">Comida y festejo</div><div class="timeline-desc">A disfrutar juntos en la terraza.</div></div>
       </div>
     </section>
 
     <section class="reveal">
       <h2 class="section-title">Confirmación</h2>
-      <p class="detail-note">
-        Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.
-      </p>
-      <a
-        href="https://wa.me/5233XXXXXXXX?text=Hola%2C%20confirmo%20mi%20asistencia%20a%20la%20boda%20civil%20de%20Fernanda%20y%20C%C3%A9sar%20%F0%9F%92%8D"
-        target="_blank"
-        rel="noopener"
-        class="btn btn-primary"
-      >
-        Confirmar por WhatsApp
-      </a>
+      <p class="detail-note">Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.</p>
+      <a href="https://wa.me/5233XXXXXXXX?text=Hola%2C%20confirmo%20mi%20asistencia%20a%20la%20boda%20civil%20de%20Fernanda%20y%20C%C3%A9sar%20%F0%9F%92%8D" target="_blank" rel="noopener" class="btn btn-primary">Confirmar por WhatsApp</a>
     </section>
 
-    <footer class="reveal">
-      Con cariño, <strong>Fernanda &amp; César</strong> · 2027
-    </footer>
+    <footer class="reveal">Con cariño, <strong>Fernanda &amp; César</strong> · 2027</footer>
   </main>
 
   <script>
     const music = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     const transitionLayer = document.getElementById("page-transition");
-    const smokeLayer = document.getElementById("smoke-layer");
+    const canvas = document.getElementById("smoke-canvas");
+    const ctx = canvas.getContext("2d");
     let opened = false;
+    let particles = [];
+    let animId = null;
 
-    function launchSmoke() {
-      smokeLayer.innerHTML = "";
-      const total = 18;
-      for (let i = 0; i < total; i++) {
-        const puff = document.createElement("span");
-        puff.className = "smoke-puff";
-        const spread = (i / (total - 1) - 0.5) * 260;
-        const sx = (spread * 0.75 + (Math.random() - 0.5) * 55).toFixed(0) + "px";
-        const sy = (120 + Math.random() * 120).toFixed(0) + "px";
-        const sc = (2.1 + Math.random() * 1.4).toFixed(2);
-        const rot = ((Math.random() - 0.5) * 80).toFixed(0) + "deg";
-        const dur = (1.55 + Math.random() * 0.55).toFixed(2) + "s";
-
-        puff.style.left = (180 + spread * 0.45) + "px";
-        puff.style.top = "36px";
-        puff.style.setProperty("--sx", sx);
-        puff.style.setProperty("--sy", sy);
-        puff.style.setProperty("--sc", sc);
-        puff.style.setProperty("--rot", rot);
-        puff.style.setProperty("--dur", dur);
-        puff.style.animationDelay = (i * 0.055) + "s";
-
-        smokeLayer.appendChild(puff);
-      }
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
 
-    function launchSparkles(originX, originY) {
-      const colors = ["#b89b6b", "#e0c99d", "#ffffff", "#9bb59a", "#d4b886"];
-      for (let i = 0; i < 24; i++) {
-        const dot = document.createElement("span");
-        dot.className = "sparkle";
-        const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.25;
-        const distance = 65 + Math.random() * 130;
-        const dx = Math.cos(angle) * distance + "px";
-        const dy = Math.sin(angle) * distance - 40 + "px";
-        dot.style.left = originX + "px";
-        dot.style.top = originY + "px";
-        dot.style.background = colors[i % colors.length];
-        dot.style.setProperty("--dx", dx);
-        dot.style.setProperty("--dy", dy);
-        document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 1300);
+    function spawnWhiteSmoke(originX, originY) {
+      particles = [];
+      for (let i = 0; i < 65; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.35;
+        const speed = 0.8 + Math.random() * 2.2;
+        particles.push({
+          x: originX + (Math.random() - 0.5) * 150,
+          y: originY - 25 + (Math.random() - 0.5) * 20,
+          vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 0.6,
+          vy: Math.sin(angle) * speed - 0.6,
+          radius: 26 + Math.random() * 44,
+          growth: 0.45 + Math.random() * 0.65,
+          alpha: 0,
+          maxAlpha: 0.22 + Math.random() * 0.22,
+          life: 0,
+          maxLife: 110 + Math.random() * 75,
+          swirl: (Math.random() - 0.5) * 0.025
+        });
       }
+
+      function render() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        let alive = false;
+
+        for (const p of particles) {
+          p.life++;
+          if (p.life > p.maxLife) continue;
+          alive = true;
+
+          const progress = p.life / p.maxLife;
+          p.vx += Math.sin(p.life * p.swirl) * 0.03;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.radius += p.growth;
+
+          if (progress < 0.22) {
+            p.alpha = (progress / 0.22) * p.maxAlpha;
+          } else {
+            p.alpha = (1 - (progress - 0.22) / 0.78) * p.maxAlpha;
+          }
+
+          const grad = ctx.createRadialGradient(p.x, p.y, p.radius * 0.08, p.x, p.y, p.radius);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
+          grad.addColorStop(0.55, `rgba(252, 254, 252, ${p.alpha * 0.55})`);
+          grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (alive) {
+          animId = requestAnimationFrame(render);
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          cancelAnimationFrame(animId);
+        }
+      }
+      render();
     }
 
     function setupScrollReveal() {
       const els = document.querySelectorAll(".reveal");
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-          }
+          if (entry.isIntersecting) entry.target.classList.add("visible");
         });
       }, { threshold: 0.12 });
 
       els.forEach((el, idx) => {
-        if (idx < 2) {
-          setTimeout(() => el.classList.add("visible"), 200 + idx * 140);
-        }
+        if (idx < 2) setTimeout(() => el.classList.add("visible"), 180 + idx * 140);
         observer.observe(el);
       });
     }
@@ -1016,48 +673,34 @@
 
       const envelope = document.getElementById("envelope");
       const overlay = document.getElementById("envelope-overlay");
-      const sealRect = document.querySelector(".wax-seal").getBoundingClientRect();
-      const centerX = sealRect.left + sealRect.width / 2;
-      const centerY = sealRect.top + sealRect.height / 2;
+      const rect = envelope.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + 35;
 
-      // 1. Se abre el sello y la solapa
+      // 1. Abrir solapa y ocultar textos
       overlay.classList.add("opening");
       envelope.classList.add("open");
 
-      // Música al abrir
       music.volume = 0.6;
       music.play().then(() => {
         musicBtn.classList.add("playing");
         musicBtn.textContent = "♫";
-      }).catch(() => {
-        musicBtn.textContent = "♪";
-      });
+      }).catch(() => {});
 
-      // 2. Sale el humo visible detrás de la carta
-      setTimeout(() => {
-        launchSmoke();
-      }, 280);
+      // 2. Humo blanco suave saliendo de la boca del sobre
+      setTimeout(() => spawnWhiteSmoke(centerX, centerY), 260);
 
-      // 3. Cuando el humo ya va terminando, emerge la carta con brillo y destellos
-      setTimeout(() => {
-        envelope.classList.add("card-emerge");
-        launchSparkles(centerX, centerY - 50);
-      }, 1450);
+      // 3. Carta sube limpia cuando el humo ya va disipándose
+      setTimeout(() => envelope.classList.add("card-emerge"), 1350);
 
-      // 4. Transición de niebla/luz hacia toda la invitación
-      setTimeout(() => {
-        transitionLayer.classList.add("active");
-      }, 2450);
-
+      // 4. Transición suave a la invitación completa
+      setTimeout(() => transitionLayer.classList.add("active"), 2350);
       setTimeout(() => {
         document.body.classList.add("opened");
         overlay.classList.add("hidden");
         setupScrollReveal();
-      }, 2850);
-
-      setTimeout(() => {
-        transitionLayer.classList.remove("active");
-      }, 3450);
+      }, 2750);
+      setTimeout(() => transitionLayer.classList.remove("active"), 3350);
     }
 
     function toggleMusic() {
@@ -1073,30 +716,17 @@
     }
 
     const targetDate = new Date("2027-03-01T12:00:00-06:00").getTime();
-
     function updateCountdown() {
-      const now = new Date().getTime();
-      const diff = targetDate - now;
-
-      if (diff <= 0) {
-        document.getElementById("days").textContent = "00";
-        document.getElementById("hours").textContent = "00";
-        document.getElementById("minutes").textContent = "00";
-        document.getElementById("seconds").textContent = "00";
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      document.getElementById("days").textContent = String(days).padStart(2, "0");
-      document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-      document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+      const diff = Math.max(0, targetDate - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById("days").textContent = String(d).padStart(2, "0");
+      document.getElementById("hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("minutes").textContent = String(m).padStart(2, "0");
+      document.getElementById("seconds").textContent = String(s).padStart(2, "0");
     }
-
     updateCountdown();
     setInterval(updateCountdown, 1000);
   </script>
