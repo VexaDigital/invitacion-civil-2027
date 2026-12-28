@@ -639,6 +639,8 @@
       cursor: pointer;
     }
 
+    .btn-send:disabled { opacity: 0.65; cursor: not-allowed; }
+
     .guestbook-list {
       margin-top: 18px;
       display: grid;
@@ -678,6 +680,7 @@
       font-size: 13px;
       color: var(--text);
       line-height: 1.55;
+      white-space: pre-line;
     }
 
     /* Modal Caja de Regalos */
@@ -867,7 +870,7 @@
 
   <!-- ================= INVITACIÓN ================= -->
   <main class="container">
-    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Boda Civil" class="header-img" />
+    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" alt="Boda Civil" class="header-img" />
 
     <header class="hero reveal">
       <div class="badge">Save the Date · Boda Civil</div>
@@ -951,7 +954,7 @@
       <h2 class="section-title">Libro de Visitas</h2>
       <p class="detail-note">Déjanos unas palabras o buenos deseos para esta nueva etapa.</p>
 
-      <form class="guestbook-form" onsubmit="addWish(event)">
+      <form class="guestbook-form">
         <input id="wish-name" class="field-input" type="text" placeholder="Ingresa tu nombre*" required maxlength="60" />
         <textarea id="wish-message" class="field-textarea" placeholder="Escribe tus deseos*" required maxlength="320"></textarea>
         <div class="guestbook-toolbar">
@@ -960,7 +963,9 @@
         </div>
       </form>
 
-      <div class="guestbook-list" id="guestbook-list"></div>
+      <div class="guestbook-list" id="guestbook-list">
+        <p class="detail-note" style="text-align:center;">Cargando mensajes...</p>
+      </div>
     </section>
 
     <section class="reveal">
@@ -1055,55 +1060,11 @@
       }
     }
 
-    // Libro de visitas (localStorage)
-    const STORAGE_KEY = "deseos_boda_fernanda_cesar_2027";
     const sampleWishes = [
       "Muchas felicidades, Fernanda y César. Que su hogar siempre esté lleno de amor, paciencia y alegría.",
       "Les deseamos una vida juntos increíble; qué emoción acompañarlos en su boda civil.",
       "Que cada día sea motivo para volver a elegirse. ¡Enhorabuena!"
     ];
-
-    function formatNow() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function loadWishes() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function renderWishes() {
-      const list = document.getElementById("guestbook-list");
-      const wishes = loadWishes();
-
-      if (!wishes.length) {
-        list.innerHTML = `<p class="detail-note" style="text-align:center;">Aún no hay mensajes. ¡Sé el primero en escribir!</p>`;
-        return;
-      }
-
-      list.innerHTML = wishes.map((w) => `
-        <article class="wish-card">
-          <div class="wish-top">
-            <strong class="wish-author">${escapeHtml(w.name)}</strong>
-            <span class="wish-date">${escapeHtml(w.date)}</span>
-          </div>
-          <p class="wish-text">${escapeHtml(w.message)}</p>
-        </article>
-      `).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
 
     function fillSampleWish() {
       const ta = document.getElementById("wish-message");
@@ -1111,25 +1072,6 @@
       ta.value = pick;
       ta.focus();
     }
-
-    function addWish(e) {
-      e.preventDefault();
-      const nameInput = document.getElementById("wish-name");
-      const msgInput = document.getElementById("wish-message");
-      const name = nameInput.value.trim();
-      const message = msgInput.value.trim();
-      if (!name || !message) return;
-
-      const wishes = loadWishes();
-      wishes.unshift({ name, message, date: formatNow() });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(wishes.slice(0, 60)));
-
-      nameInput.value = "";
-      msgInput.value = "";
-      renderWishes();
-    }
-
-    renderWishes();
 
     // Modal Caja de Regalos
     function openGiftModal() {
@@ -1204,6 +1146,96 @@
     }
     updateCountdown();
     setInterval(updateCountdown, 1000);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB23iybY8rZvt3EKzQq6_olNIWDrPyS0LI",
+      authDomain: "intercambio-familiar-2025.firebaseapp.com",
+      projectId: "intercambio-familiar-2025",
+      storageBucket: "intercambio-familiar-2025.firebasestorage.app",
+      messagingSenderId: "782877002512",
+      appId: "1:782877002512:web:f65970e3da7a8b5574f395"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const wishesCol = collection(db, "deseos_boda_2027");
+    const listEl = document.getElementById("guestbook-list");
+    const formEl = document.querySelector(".guestbook-form");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTs(ts) {
+      if (!ts || !ts.toDate) return "Recién enviado";
+      const d = ts.toDate();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    const q = query(wishesCol, orderBy("createdAt", "desc"), limit(80));
+    onSnapshot(q, (snap) => {
+      if (snap.empty) {
+        listEl.innerHTML = `<p class="detail-note" style="text-align:center;">Aún no hay mensajes. ¡Sé el primero en escribir!</p>`;
+        return;
+      }
+      listEl.innerHTML = snap.docs.map((doc) => {
+        const w = doc.data();
+        return `
+          <article class="wish-card">
+            <div class="wish-top">
+              <strong class="wish-author">${escapeHtml(w.name || "")}</strong>
+              <span class="wish-date">${escapeHtml(formatTs(w.createdAt))}</span>
+            </div>
+            <p class="wish-text">${escapeHtml(w.message || "")}</p>
+          </article>
+        `;
+      }).join("");
+    }, (err) => {
+      console.error(err);
+      listEl.innerHTML = `<p class="detail-note" style="text-align:center;">No se pudieron cargar los mensajes.</p>`;
+    });
+
+    formEl?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("wish-name");
+      const msgInput = document.getElementById("wish-message");
+      const btn = formEl.querySelector(".btn-send");
+
+      const name = nameInput.value.trim();
+      const message = msgInput.value.trim();
+      if (!name || !message) return;
+
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      try {
+        await addDoc(wishesCol, {
+          name: name.slice(0, 60),
+          message: message.slice(0, 320),
+          createdAt: serverTimestamp()
+        });
+        nameInput.value = "";
+        msgInput.value = "";
+      } catch (err) {
+        console.error(err);
+        alert("No se pudo guardar el mensaje. Revisa las reglas de Firestore.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar deseos";
+      }
+    });
   </script>
 </body>
 </html>
