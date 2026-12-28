@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>César &amp; Fernanda — Nuestra Boda Civil</title>
 
-  <!-- Vista previa para WhatsApp / Facebook / Redes Sociales -->
+  <!-- Vista previa para WhatsApp / Redes Sociales (Imagen ya alojada en internet) -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://vexadigital.github.io/invitacion-civil-2027/" />
   <meta property="og:title" content="Nuestra Boda Civil — César &amp; Fernanda" />
   <meta property="og:description" content="Marzo 2027 · Acompáñanos a celebrar nuestra unión en la terraza. Da clic para ver los detalles." />
-  <meta property="og:image" content="https://vexadigital.github.io/invitacion-civil-2027/portada.jpg" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&h=630&q=80" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
 
-  <!-- Compatibilidad extra (Twitter/X y apps de mensajería) -->
+  <!-- Compatibilidad extra -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Nuestra Boda Civil — César &amp; Fernanda" />
   <meta name="twitter:description" content="Marzo 2027 · Acompáñanos a celebrar nuestra unión en la terraza. Da clic para ver los detalles." />
-  <meta name="twitter:image" content="https://vexadigital.github.io/invitacion-civil-2027/portada.jpg" />
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&h=630&q=80" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,10 +58,18 @@
       overflow: hidden;
     }
 
+    /* Imagen destacada arriba */
+    .header-img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
     /* Hero */
     .hero {
       position: relative;
-      padding: 80px 28px 64px;
+      padding: 50px 28px 50px;
       text-align: center;
       background: linear-gradient(180deg, #f3efe8 0%, #faf8f5 100%);
       border-bottom: 1px solid var(--border);
@@ -250,6 +258,9 @@
 </head>
 <body>
   <main class="container">
+    <!-- Imagen de portada (Ramo de boda y terraza) -->
+    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" alt="Boda Civil" class="header-img" />
+
     <!-- Portada -->
     <header class="hero">
       <div class="badge">Save the Date · Boda Civil</div>
@@ -301,7 +312,6 @@
         <div class="detail-note">
           La ceremonia se llevará a cabo ahí mismo en la terraza con la presencia del juez del Registro Civil, seguida del festejo.
         </div>
-        <!-- Cuando tengas el link de Google Maps, reemplaza href="#" -->
         <a href="#" class="btn btn-outline" onclick="alert('Muy pronto agregaremos la ubicación exacta de la terraza.'); return false;">
           Ver mapa (próximamente)
         </a>
@@ -314,7 +324,6 @@
       <p class="detail-note">
         Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.
       </p>
-      <!-- Cuando quieras activar WhatsApp, cambia el número 5233XXXXXXXX -->
       <a
         href="https://wa.me/5233XXXXXXXX?text=Hola%2C%20confirmo%20mi%20asistencia%20a%20la%20boda%20civil%20de%20C%C3%A9sar%20y%20Fernanda%20%F0%9F%92%8D"
         target="_blank"
@@ -331,7 +340,6 @@
   </main>
 
   <script>
-    // Fecha tentativa: 1 de marzo de 2027 (se puede cambiar fácilmente cuando confirmen el día exacto)
     const targetDate = new Date("2027-03-01T12:00:00-06:00").getTime();
 
     function updateCountdown() {
