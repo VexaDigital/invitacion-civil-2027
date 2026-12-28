@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>César &amp; Fernanda — Nuestra Boda Civil</title>
+  <title>Fernanda &amp; César — Nuestra Boda Civil</title>
 
-  <!-- Vista previa para WhatsApp / Redes Sociales (Imagen ya alojada en internet) -->
+  <!-- Vista previa para WhatsApp / Redes Sociales -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://vexadigital.github.io/invitacion-civil-2027/" />
-  <meta property="og:title" content="Nuestra Boda Civil — César &amp; Fernanda" />
-  <meta property="og:description" content="Marzo 2027 · Acompáñanos a celebrar nuestra unión en la terraza. Da clic para ver los detalles." />
+  <meta property="og:title" content="Nuestra Boda Civil — Fernanda &amp; César" />
+  <meta property="og:description" content="Marzo 2027 · Toca el sobre para abrir nuestra invitación y ver todos los detalles." />
   <meta property="og:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&h=630&q=80" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -17,18 +17,20 @@
 
   <!-- Compatibilidad extra -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Nuestra Boda Civil — César &amp; Fernanda" />
-  <meta name="twitter:description" content="Marzo 2027 · Acompáñanos a celebrar nuestra unión en la terraza. Da clic para ver los detalles." />
+  <meta name="twitter:title" content="Nuestra Boda Civil — Fernanda &amp; César" />
+  <meta name="twitter:description" content="Marzo 2027 · Toca el sobre para abrir nuestra invitación y ver todos los detalles." />
   <meta name="twitter:image" content="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=1200&h=630&q=80" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
   <style>
     :root {
       --bg: #faf8f5;
       --surface: #ffffff;
       --primary: #4f5d4e;      /* Verde salvia elegante */
+      --primary-dark: #3b463a;
       --accent: #b89b6b;       /* Dorado suave */
       --text: #2e2e2e;
       --muted: #6e6a63;
@@ -47,8 +49,184 @@
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
+      overflow: hidden; /* Se habilita scroll al abrir el sobre */
     }
 
+    body.opened {
+      overflow: auto;
+    }
+
+    /* ================= SOBRE INTERACTIVO ================= */
+    #envelope-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #f4efe6 0%, #e4dccd 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #envelope-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      color: var(--primary);
+      margin-bottom: 24px;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(90vw, 340px);
+      height: 220px;
+      cursor: pointer;
+      perspective: 1000px;
+    }
+
+    .envelope-base {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #dfd6c5;
+      border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+    }
+
+    /* Solapa inferior y laterales */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #efe9dc 50%, transparent 50%),
+                  linear-gradient(225deg, #e7dfd0 50%, transparent 50%);
+      background-size: 100% 100%;
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+      background-color: #f6f2ea;
+    }
+
+    /* Tarjeta que sale de adentro */
+    .envelope-card {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 8%;
+      height: 84%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    .envelope-card span {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .envelope-card h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      color: var(--primary);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Solapa superior que se levanta */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      background: #e9e2d3;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s ease;
+      z-index: 4;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Sello dorado */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #d4b886, var(--accent) 65%, #8f7448 100%);
+      color: #ffffff;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      animation: none;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.open .envelope-card {
+      transform: translateY(-48%);
+    }
+
+    .envelope-hint {
+      margin-top: 26px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ================= INVITACIÓN ================= */
     .container {
       max-width: 540px;
       margin: 0 auto;
@@ -56,20 +234,25 @@
       min-height: 100vh;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
       overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
     }
 
-    /* Imagen destacada arriba */
+    body.opened .container {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .header-img {
       width: 100%;
-      height: 220px;
+      height: 230px;
       object-fit: cover;
       display: block;
     }
 
-    /* Hero */
     .hero {
-      position: relative;
-      padding: 50px 28px 50px;
+      padding: 46px 28px 46px;
       text-align: center;
       background: linear-gradient(180deg, #f3efe8 0%, #faf8f5 100%);
       border-bottom: 1px solid var(--border);
@@ -82,7 +265,7 @@
       text-transform: uppercase;
       color: var(--accent);
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .names {
@@ -106,7 +289,7 @@
       font-size: 14px;
       color: var(--muted);
       letter-spacing: 1px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .date-pill {
@@ -122,9 +305,8 @@
       letter-spacing: 1px;
     }
 
-    /* Secciones */
     section {
-      padding: 48px 28px;
+      padding: 46px 28px;
       text-align: center;
       border-bottom: 1px solid var(--border);
     }
@@ -135,7 +317,7 @@
 
     .section-title {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 30px;
+      font-size: 32px;
       color: var(--primary);
       margin-bottom: 14px;
       font-weight: 600;
@@ -182,13 +364,13 @@
       margin-top: 6px;
     }
 
-    /* Detalles */
+    /* Tarjetas de detalles y testigos */
     .detail-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px 20px;
-      margin-top: 18px;
+      padding: 22px 20px;
+      margin-top: 16px;
     }
 
     .detail-label {
@@ -208,6 +390,75 @@
     }
 
     .detail-note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .witness-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .witness-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: var(--primary);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Itinerario */
+    .timeline {
+      position: relative;
+      text-align: left;
+      margin: 24px auto 0;
+      max-width: 380px;
+      padding-left: 26px;
+      border-left: 2px solid var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -33px;
+      top: 4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .timeline-time {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .timeline-event {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: var(--primary);
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .timeline-desc {
       font-size: 13px;
       color: var(--muted);
     }
@@ -241,6 +492,39 @@
       color: var(--primary);
     }
 
+    /* Botón flotante de música */
+    #music-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--accent);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+    }
+
+    body.opened #music-btn {
+      display: flex;
+    }
+
+    #music-btn.playing {
+      animation: spinSlow 6s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     footer {
       text-align: center;
       padding: 28px 20px 36px;
@@ -257,21 +541,46 @@
   </style>
 </head>
 <body>
+
+  <!-- ================= SOBRE INTERACTIVO ================= -->
+  <div id="envelope-overlay">
+    <div class="envelope-title">Tienes una invitación especial</div>
+    <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
+      <div class="envelope-base">
+        <div class="envelope-card">
+          <span>Nuestra Boda Civil</span>
+          <h3>Fernanda &amp; César</h3>
+        </div>
+        <div class="envelope-front"></div>
+      </div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">F &amp; C</div>
+    </div>
+    <div class="envelope-hint">Toca el sello para abrir</div>
+  </div>
+
+  <!-- ================= MÚSICA DE FONDO ================= -->
+  <!-- Puedes cambiar el link de src por tu propio archivo .mp3 subido al repo (ej. src="musica.mp3") -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
+  </audio>
+  <button id="music-btn" onclick="toggleMusic()" aria-label="Controlar música">♪</button>
+
+  <!-- ================= INVITACIÓN ================= -->
   <main class="container">
-    <!-- Imagen de portada (Ramo de boda y terraza) -->
     <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" alt="Boda Civil" class="header-img" />
 
     <!-- Portada -->
     <header class="hero">
       <div class="badge">Save the Date · Boda Civil</div>
       <h1 class="names">
-        César <span class="ampersand">&amp;</span> Fernanda
+        Fernanda <span class="ampersand">&amp;</span> César
       </h1>
       <p class="subtitle">¡Nos casamos por lo civil!</p>
       <div class="date-pill">Marzo 2027</div>
     </header>
 
-    <!-- Mensaje -->
+    <!-- Mensaje y contador -->
     <section>
       <p class="quote">
         “Comenzamos una nueva etapa juntos y nos encantaría compartir este momento tan especial contigo.”
@@ -318,6 +627,58 @@
       </div>
     </section>
 
+    <!-- Testigos -->
+    <section>
+      <h2 class="section-title">Nuestros Testigos</h2>
+      <p class="detail-note">Quienes nos acompañan y dan fe de nuestra unión.</p>
+
+      <div class="witness-grid">
+        <div class="detail-card">
+          <div class="detail-label">Por parte de la Novia (Fernanda)</div>
+          <div class="witness-name">Nombre Testigo 1</div>
+          <div class="witness-name">Nombre Testigo 2</div>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-label">Por parte del Novio (César)</div>
+          <div class="witness-name">Nombre Testigo 1</div>
+          <div class="witness-name">Nombre Testigo 2</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Itinerario -->
+    <section>
+      <h2 class="section-title">Itinerario</h2>
+      <p class="detail-note">Horarios tentativos · Se confirmarán junto con la fecha exacta.</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-time">Por definir</div>
+          <div class="timeline-event">Recepción de invitados</div>
+          <div class="timeline-desc">Bienvenida en la terraza.</div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">Por definir</div>
+          <div class="timeline-event">Ceremonia Civil</div>
+          <div class="timeline-desc">Lectura del acta y firmas con el juez del Registro Civil.</div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">Por definir</div>
+          <div class="timeline-event">Brindis y fotos</div>
+          <div class="timeline-desc">Celebración con familia y amigos.</div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-time">Por definir</div>
+          <div class="timeline-event">Comida y festejo</div>
+          <div class="timeline-desc">A disfrutar juntos en la terraza.</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Confirmación -->
     <section>
       <h2 class="section-title">Confirmación</h2>
@@ -325,7 +686,7 @@
         Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.
       </p>
       <a
-        href="https://wa.me/5233XXXXXXXX?text=Hola%2C%20confirmo%20mi%20asistencia%20a%20la%20boda%20civil%20de%20C%C3%A9sar%20y%20Fernanda%20%F0%9F%92%8D"
+        href="https://wa.me/5233XXXXXXXX?text=Hola%2C%20confirmo%20mi%20asistencia%20a%20la%20boda%20civil%20de%20Fernanda%20y%20C%C3%A9sar%20%F0%9F%92%8D"
         target="_blank"
         rel="noopener"
         class="btn btn-primary"
@@ -335,11 +696,55 @@
     </section>
 
     <footer>
-      Con cariño, <strong>César &amp; Fernanda</strong> · 2027
+      Con cariño, <strong>Fernanda &amp; César</strong> · 2027
     </footer>
   </main>
 
   <script>
+    const music = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+    let opened = false;
+
+    function openInvitation() {
+      if (opened) return;
+      opened = true;
+
+      const envelope = document.getElementById("envelope");
+      const overlay = document.getElementById("envelope-overlay");
+
+      // Animación del sobre
+      envelope.classList.add("open");
+
+      // Reproducir música al hacer clic en el sobre (evita bloqueo de autoplay en celulares)
+      music.volume = 0.6;
+      music.play().then(() => {
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "♫";
+      }).catch(() => {
+        // Si el navegador llegara a bloquearlo, el botón queda listo para activarla
+        musicBtn.textContent = "♪";
+      });
+
+      // Mostrar invitación después de abrir la solapa
+      setTimeout(() => {
+        document.body.classList.add("opened");
+        overlay.classList.add("hidden");
+      }, 950);
+    }
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play();
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "♫";
+      } else {
+        music.pause();
+        musicBtn.classList.remove("playing");
+        musicBtn.textContent = "♪";
+      }
+    }
+
+    // Fecha tentativa: 1 de marzo de 2027
     const targetDate = new Date("2027-03-01T12:00:00-06:00").getTime();
 
     function updateCountdown() {
