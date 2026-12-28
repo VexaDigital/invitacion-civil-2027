@@ -52,6 +52,51 @@
 
     body.opened { overflow: auto; }
 
+    /* ================= PÉTALOS SUAVES ================= */
+    #petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 950;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -24px;
+      width: 11px;
+      height: 15px;
+      border-radius: 75% 15% 75% 25%;
+      background: radial-gradient(circle at 30% 25%, #fff9f2, #e9d6c4 65%, #d6bea8 100%);
+      box-shadow: 0 2px 6px rgba(79, 93, 78, 0.12);
+      opacity: 0;
+      animation: petalFall var(--dur, 11s) linear var(--delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    .petal.gold {
+      width: 8px;
+      height: 11px;
+      background: radial-gradient(circle at 35% 30%, #f6e7c6, #d4b47c 80%);
+    }
+
+    @keyframes petalFall {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -18px, 0) rotate(0deg) scale(0.85);
+      }
+      12% {
+        opacity: var(--peak-opacity, 0.72);
+      }
+      72% {
+        opacity: var(--peak-opacity, 0.55);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--drift, 46px), calc(100vh + 40px), 0) rotate(var(--spin, 260deg)) scale(0.95);
+      }
+    }
+
     /* ================= SOBRE INTERACTIVO ================= */
     #envelope-overlay {
       position: fixed;
@@ -268,7 +313,6 @@
       z-index: 0;
     }
 
-    /* Carta limpia por encima de cualquier solapa al salir */
     .envelope-wrapper.card-emerge .envelope-flap {
       opacity: 0;
       visibility: hidden;
@@ -332,15 +376,16 @@
 
     /* ================= INVITACIÓN ================= */
     .container {
+      position: relative;
       max-width: 540px;
       margin: 0 auto;
       background: var(--surface);
       min-height: 100vh;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
-      overflow: hidden;
+      overflow-x: clip;
       opacity: 0;
-      transform: translateY(22px) scale(0.985);
-      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(16px) scale(0.99);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body.opened .container {
@@ -348,15 +393,11 @@
       transform: translateY(0) scale(1);
     }
 
+    /* Sin ocultamiento por opacidad al hacer scroll rápido */
     .reveal {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.75s ease, transform 0.75s ease;
-    }
-
-    .reveal.visible {
       opacity: 1;
       transform: translateY(0);
+      transition: transform 0.45s ease;
     }
 
     .header-img { width: 100%; height: 230px; object-fit: cover; display: block; }
@@ -406,6 +447,40 @@
     section:last-of-type { border-bottom: none; }
     .section-title { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--primary); margin-bottom: 14px; font-weight: 600; }
     .quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 21px; color: var(--muted); line-height: 1.5; }
+
+    .quotes-stack {
+      margin-top: 18px;
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .quote-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 15px 18px;
+    }
+
+    .quote-card p {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 19px;
+      color: var(--primary);
+      line-height: 1.45;
+    }
+
+    .quote-card small {
+      display: block;
+      margin-top: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
 
     .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
     .time-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 6px; }
@@ -570,7 +645,8 @@
     }
 
     /* ================= LIBRO DE VISITAS ================= */
-    .guestbook-form {
+    .guestbook-form,
+    .rsvp-box {
       margin-top: 20px;
       text-align: left;
       background: var(--bg);
@@ -671,16 +747,67 @@
       color: var(--primary);
     }
 
-    .wish-date {
-      font-size: 11px;
-      color: var(--muted);
+    .wish-date { font-size: 11px; color: var(--muted); }
+    .wish-text { font-size: 13px; color: var(--text); line-height: 1.55; white-space: pre-line; }
+
+    /* ================= CONFIRMACIÓN POR WHATSAPP ================= */
+    .rsvp-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .wish-text {
-      font-size: 13px;
-      color: var(--text);
-      line-height: 1.55;
-      white-space: pre-line;
+    .rsvp-btn {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .rsvp-btn.yes {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .rsvp-btn.no {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .rsvp-btn.active {
+      box-shadow: 0 0 0 3px rgba(184, 155, 107, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .rsvp-preview {
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn-wa-send {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 13px 20px;
+      border-radius: 50px;
+      background: var(--primary-dark);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
     }
 
     /* Modal Caja de Regalos */
@@ -834,6 +961,9 @@
 </head>
 <body>
 
+  <!-- ================= PÉTALOS ================= -->
+  <div id="petals-layer" aria-hidden="true"></div>
+
   <!-- ================= SOBRE INTERACTIVO ================= -->
   <div id="envelope-overlay">
     <div class="envelope-header">
@@ -870,7 +1000,7 @@
 
   <!-- ================= INVITACIÓN ================= -->
   <main class="container">
-    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" alt="Boda Civil" class="header-img" />
+    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Boda Civil" class="header-img" />
 
     <header class="hero reveal">
       <div class="badge">Save the Date · Boda Civil</div>
@@ -886,6 +1016,25 @@
         <div class="time-box"><span class="time-value" id="hours">--</span><span class="time-label">Hrs</span></div>
         <div class="time-box"><span class="time-value" id="minutes">--</span><span class="time-label">Min</span></div>
         <div class="time-box"><span class="time-value" id="seconds">--</span><span class="time-label">Seg</span></div>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2 class="section-title">Palabras para Este Día</h2>
+      <p class="detail-note">Frases conmemorativas que acompañan nuestra historia.</p>
+      <div class="quotes-stack">
+        <article class="quote-card">
+          <p>“Donde hay amor, se construye hogar; hoy firmamos la promesa de caminar siempre de la mano.”</p>
+          <small>Fernanda &amp; César</small>
+        </article>
+        <article class="quote-card">
+          <p>“Que la vida nos siga encontrando en la risa de cada mañana, en la calma y en cada brindis.”</p>
+          <small>Ceremonia Civil · 2027</small>
+        </article>
+        <article class="quote-card">
+          <p>“Tener a quienes amamos cerca hace que este sí se sienta eterno.”</p>
+          <small>Con gratitud</small>
+        </article>
       </div>
     </section>
 
@@ -968,10 +1117,23 @@
       </div>
     </section>
 
+    <!-- ================= CONFIRMACIÓN POR WHATSAPP ================= -->
     <section class="reveal">
       <h2 class="section-title">Confirmación</h2>
-      <p class="detail-note">Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.</p>
-      <a href="https://wa.me/5233XXXXXXXX?text=Hola%2C%20confirmo%20mi%20asistencia%20a%20la%20boda%20civil%20de%20Fernanda%20y%20C%C3%A9sar%20%F0%9F%92%8D" target="_blank" rel="noopener" class="btn btn-primary">Confirmar por WhatsApp</a>
+      <p class="detail-note">Elige tu respuesta y envíala por WhatsApp a <strong>+52 1 33 2512 4665</strong>.</p>
+
+      <div class="rsvp-box">
+        <input id="rsvp-name" class="field-input" type="text" placeholder="Tu nombre completo (opcional)" maxlength="70" oninput="updateRsvpLink()" />
+
+        <div class="rsvp-buttons">
+          <button type="button" id="btn-attend-yes" class="rsvp-btn yes active" onclick="setAttendance('yes')">Sí, asistiré</button>
+          <button type="button" id="btn-attend-no" class="rsvp-btn no" onclick="setAttendance('no')">No asistiré</button>
+        </div>
+
+        <div class="rsvp-preview" id="rsvp-preview"></div>
+
+        <a id="wa-rsvp-link" href="#" target="_blank" rel="noopener" class="btn-wa-send">Confirmar por WhatsApp</a>
+      </div>
     </section>
 
     <footer class="reveal">Con cariño, <strong>Fernanda &amp; César</strong> · 2027</footer>
@@ -1005,19 +1167,26 @@
     const music = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
     let opened = false;
+    let attendanceChoice = "yes";
+    const WA_PHONE = "5213325124665";
 
-    function setupScrollReveal() {
-      const els = document.querySelectorAll(".reveal");
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("visible");
-        });
-      }, { threshold: 0.12 });
-
-      els.forEach((el, idx) => {
-        if (idx < 2) setTimeout(() => el.classList.add("visible"), 160 + idx * 140);
-        observer.observe(el);
-      });
+    function createPetals() {
+      const layer = document.getElementById("petals-layer");
+      if (!layer) return;
+      const count = 22;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement("span");
+        p.className = i % 5 === 0 ? "petal gold" : "petal";
+        p.style.left = `${(i * 4.7 + (i % 3) * 3) % 98}%`;
+        p.style.setProperty("--dur", `${9.5 + (i % 6) * 1.8}s`);
+        p.style.setProperty("--delay", `${-((i % 8) * 1.4)}s`);
+        p.style.setProperty("--drift", `${(i % 2 === 0 ? 1 : -1) * (24 + (i % 5) * 12)}px`);
+        p.style.setProperty("--spin", `${(i % 2 === 0 ? 1 : -1) * (180 + (i % 4) * 55)}deg`);
+        p.style.setProperty("--peak-opacity", `${0.42 + (i % 4) * 0.1}`);
+        frag.appendChild(p);
+      }
+      layer.appendChild(frag);
     }
 
     function openInvitation() {
@@ -1042,7 +1211,6 @@
       setTimeout(() => {
         document.body.classList.add("opened");
         overlay.classList.add("reveal-wipe");
-        setupScrollReveal();
       }, 2400);
 
       setTimeout(() => overlay.classList.add("hidden"), 3550);
@@ -1060,6 +1228,26 @@
       }
     }
 
+    function setAttendance(choice) {
+      attendanceChoice = choice;
+      document.getElementById("btn-attend-yes")?.classList.toggle("active", choice === "yes");
+      document.getElementById("btn-attend-no")?.classList.toggle("active", choice === "no");
+      updateRsvpLink();
+    }
+
+    function updateRsvpLink() {
+      const nameVal = (document.getElementById("rsvp-name")?.value || "").trim();
+      const quien = nameVal ? `Soy ${nameVal}. ` : "";
+      const text = attendanceChoice === "yes"
+        ? `Hola Fernanda y César, ${quien}¡SÍ ASISTIRÉ a su boda civil en marzo 2027! 💍`
+        : `Hola Fernanda y César, ${quien}por esta ocasión NO PODRÉ ASISTIR a su boda civil, pero les mando mis mejores deseos.`;
+
+      const preview = document.getElementById("rsvp-preview");
+      const link = document.getElementById("wa-rsvp-link");
+      if (preview) preview.textContent = text;
+      if (link) link.href = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`;
+    }
+
     const sampleWishes = [
       "Muchas felicidades, Fernanda y César. Que su hogar siempre esté lleno de amor, paciencia y alegría.",
       "Les deseamos una vida juntos increíble; qué emoción acompañarlos en su boda civil.",
@@ -1073,7 +1261,6 @@
       ta.focus();
     }
 
-    // Modal Caja de Regalos
     function openGiftModal() {
       drawPlaceholderQR();
       document.getElementById("gift-modal").classList.add("open");
@@ -1144,6 +1331,9 @@
       document.getElementById("minutes").textContent = String(m).padStart(2, "0");
       document.getElementById("seconds").textContent = String(s).padStart(2, "0");
     }
+
+    createPetals();
+    updateRsvpLink();
     updateCountdown();
     setInterval(updateCountdown, 1000);
   </script>
