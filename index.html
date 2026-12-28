@@ -27,14 +27,18 @@
 
   <style>
     :root {
-      --bg: #faf8f5;
+      --bg: #f9fbf8;
       --surface: #ffffff;
-      --primary: #4f5d4e;      /* Verde salvia elegante */
-      --primary-dark: #3b463a;
-      --accent: #b89b6b;       /* Dorado suave */
+      --primary: #4f5d4e;        /* Verde salvia elegante */
+      --accent: #b89b6b;         /* Dorado suave */
+      --accent-light: #e0c99d;
+      --pastel-1: #e4efe3;       /* Verde claro pastel muy suave */
+      --pastel-2: #cfe0cf;       /* Verde pastel base */
+      --pastel-3: #bdd2bc;       /* Verde pastel medio */
+      --pastel-4: #a8c1a7;       /* Verde pastel sombra */
       --text: #2e2e2e;
-      --muted: #6e6a63;
-      --border: #e8e2d8;
+      --muted: #676d66;
+      --border: #dfe7de;
     }
 
     * {
@@ -49,7 +53,7 @@
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow: hidden; /* Se habilita scroll al abrir el sobre */
+      overflow: hidden;
     }
 
     body.opened {
@@ -61,78 +65,100 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: radial-gradient(circle at center, #f4efe6 0%, #e4dccd 100%);
+      background: radial-gradient(circle at top, #f3f8f2 0%, #dce8db 60%, #c8dac7 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      transition: opacity 0.9s ease, visibility 0.9s ease;
+      transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
     }
 
     #envelope-overlay.hidden {
       opacity: 0;
+      transform: scale(1.06);
       visibility: hidden;
       pointer-events: none;
     }
 
+    .envelope-subtitle {
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--primary);
+      opacity: 0.85;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
     .envelope-title {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 30px;
+      font-size: 34px;
       color: var(--primary);
-      margin-bottom: 24px;
+      margin-bottom: 34px;
       text-align: center;
       font-weight: 600;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
     }
 
+    /* Contenedor con ligera flotación en reposo */
     .envelope-wrapper {
       position: relative;
-      width: min(90vw, 340px);
-      height: 220px;
+      width: min(92vw, 360px);
+      height: 238px;
       cursor: pointer;
-      perspective: 1000px;
+      perspective: 1200px;
+      animation: floatEnvelope 3.8s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
     }
 
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .envelope-wrapper.open {
+      animation: none;
+    }
+
+    /* Sombra difusa en el piso */
+    .envelope-shadow {
+      position: absolute;
+      bottom: -22px;
+      left: 8%;
+      right: 8%;
+      height: 20px;
+      background: radial-gradient(ellipse at center, rgba(61, 82, 60, 0.28) 0%, transparent 72%);
+      border-radius: 50%;
+      transition: transform 0.8s ease, opacity 0.8s ease;
+    }
+
+    .envelope-wrapper.open .envelope-shadow {
+      transform: scale(0.9);
+      opacity: 0.4;
+    }
+
+    /* Cuerpo base del sobre */
     .envelope-base {
       position: relative;
       width: 100%;
       height: 100%;
-      background: #dfd6c5;
-      border-radius: 6px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      background: linear-gradient(160deg, var(--pastel-3), var(--pastel-4));
+      border-radius: 10px;
+      box-shadow: 0 24px 55px rgba(56, 78, 55, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
       overflow: hidden;
     }
 
-    /* Solapa inferior y laterales */
-    .envelope-front {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .envelope-front::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, #efe9dc 50%, transparent 50%),
-                  linear-gradient(225deg, #e7dfd0 50%, transparent 50%);
-      background-size: 100% 100%;
-      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
-      background-color: #f6f2ea;
-    }
-
-    /* Tarjeta que sale de adentro */
+    /* Tarjeta interior */
     .envelope-card {
       position: absolute;
-      left: 5%;
-      right: 5%;
-      bottom: 8%;
-      height: 84%;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      left: 6%;
+      right: 6%;
+      bottom: 6%;
+      height: 86%;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbf7 100%);
+      border: 1px solid #d5e0d4;
+      border-radius: 8px;
       z-index: 2;
       display: flex;
       flex-direction: column;
@@ -140,12 +166,22 @@
       justify-content: center;
       text-align: center;
       padding: 16px;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.38s;
+    }
+
+    .envelope-card::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(184, 155, 107, 0.45);
+      border-radius: 5px;
+      pointer-events: none;
     }
 
     .envelope-card span {
-      font-size: 10px;
-      letter-spacing: 2.5px;
+      font-size: 9px;
+      letter-spacing: 3px;
       text-transform: uppercase;
       color: var(--accent);
       font-weight: 600;
@@ -153,60 +189,68 @@
 
     .envelope-card h3 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 28px;
+      font-size: 29px;
       color: var(--primary);
       margin-top: 6px;
       font-weight: 600;
+      line-height: 1.1;
     }
 
-    /* Solapa superior que se levanta */
+    .envelope-card small {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* Solapas laterales e inferior */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .flap-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #d7e6d6 0%, #c4d8c3 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .flap-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #d2e2d1 0%, #bdd2bc 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .flap-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #e7f0e6 0%, #cfe0cf 100%);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Solapa superior con giro 3D */
     .envelope-flap {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 58%;
-      background: #e9e2d3;
+      background: linear-gradient(180deg, #dce8db 0%, #c2d6c1 100%);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
-      transition: transform 0.7s ease;
+      transform: rotateX(0deg);
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.35s;
       z-index: 4;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Sello dorado */
-    .wax-seal {
-      position: absolute;
-      top: 52%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #d4b886, var(--accent) 65%, #8f7448 100%);
-      color: #ffffff;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 20px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-      border: 2px solid rgba(255, 255, 255, 0.45);
-      transition: opacity 0.4s ease, transform 0.4s ease;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -50%) scale(1.06); }
-    }
-
-    .envelope-wrapper.open .wax-seal {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.7);
-      animation: none;
+      filter: drop-shadow(0 6px 10px rgba(56, 78, 55, 0.16));
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
     }
 
     .envelope-wrapper.open .envelope-flap {
@@ -215,15 +259,99 @@
     }
 
     .envelope-wrapper.open .envelope-card {
-      transform: translateY(-48%);
+      transform: translateY(-56%) scale(1.03);
+    }
+
+    /* Sello dorado con brillo */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #edd9ae, var(--accent) 62%, #8b7042 100%);
+      color: #ffffff;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      box-shadow: 0 8px 22px rgba(72, 57, 30, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      animation: pulseSeal 2.2s ease-in-out infinite;
+    }
+
+    .wax-seal::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -80%;
+      width: 55%;
+      height: 200%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: rotate(25deg);
+      animation: shimmer 3.2s infinite;
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.07); }
+    }
+
+    @keyframes shimmer {
+      0% { left: -80%; }
+      45%, 100% { left: 140%; }
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.3);
+      animation: none;
     }
 
     .envelope-hint {
-      margin-top: 26px;
+      margin-top: 38px;
       font-size: 12px;
-      letter-spacing: 2px;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--primary);
+      font-weight: 500;
+      opacity: 0.85;
+      animation: blinkHint 2.2s ease-in-out infinite;
+    }
+
+    @keyframes blinkHint {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    /* Partículas doradas al abrir */
+    .sparkle {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      animation: flyParticle 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes flyParticle {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.3);
+      }
     }
 
     /* ================= INVITACIÓN ================= */
@@ -235,8 +363,8 @@
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
       overflow: hidden;
       opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.9s ease 0.2s, transform 0.9s ease 0.2s;
+      transform: translateY(20px);
+      transition: opacity 0.9s ease 0.15s, transform 0.9s ease 0.15s;
     }
 
     body.opened .container {
@@ -254,7 +382,7 @@
     .hero {
       padding: 46px 28px 46px;
       text-align: center;
-      background: linear-gradient(180deg, #f3efe8 0%, #faf8f5 100%);
+      background: linear-gradient(180deg, #eff5ee 0%, #f9fbf8 100%);
       border-bottom: 1px solid var(--border);
     }
 
@@ -528,7 +656,7 @@
     footer {
       text-align: center;
       padding: 28px 20px 36px;
-      background: #f3efe8;
+      background: #eff5ee;
       font-size: 12px;
       color: var(--muted);
       letter-spacing: 1px;
@@ -544,23 +672,32 @@
 
   <!-- ================= SOBRE INTERACTIVO ================= -->
   <div id="envelope-overlay">
-    <div class="envelope-title">Tienes una invitación especial</div>
+    <div class="envelope-subtitle">Estás invitado</div>
+    <div class="envelope-title">Nuestra Boda Civil</div>
+
     <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
+      <div class="envelope-shadow"></div>
       <div class="envelope-base">
         <div class="envelope-card">
-          <span>Nuestra Boda Civil</span>
+          <span>Nos casamos</span>
           <h3>Fernanda &amp; César</h3>
+          <small>Marzo 2027</small>
         </div>
-        <div class="envelope-front"></div>
+        <div class="envelope-front">
+          <div class="flap-left"></div>
+          <div class="flap-right"></div>
+          <div class="flap-bottom"></div>
+        </div>
       </div>
       <div class="envelope-flap"></div>
       <div class="wax-seal">F &amp; C</div>
     </div>
+
     <div class="envelope-hint">Toca el sello para abrir</div>
   </div>
 
   <!-- ================= MÚSICA DE FONDO ================= -->
-  <!-- Puedes cambiar el link de src por tu propio archivo .mp3 subido al repo (ej. src="musica.mp3") -->
+  <!-- Cuando elijan su canción, súbela al repo como cancion.mp3 y cambia el src -->
   <audio id="bg-music" loop preload="auto">
     <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
   </audio>
@@ -705,31 +842,51 @@
     const musicBtn = document.getElementById("music-btn");
     let opened = false;
 
+    function launchSparkles(originX, originY) {
+      const colors = ["#b89b6b", "#e0c99d", "#ffffff", "#9bb59a", "#d4b886"];
+      for (let i = 0; i < 24; i++) {
+        const dot = document.createElement("span");
+        dot.className = "sparkle";
+        const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.25;
+        const distance = 70 + Math.random() * 140;
+        const dx = Math.cos(angle) * distance + "px";
+        const dy = Math.sin(angle) * distance - 40 + "px";
+        dot.style.left = originX + "px";
+        dot.style.top = originY + "px";
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty("--dx", dx);
+        dot.style.setProperty("--dy", dy);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 1350);
+      }
+    }
+
     function openInvitation() {
       if (opened) return;
       opened = true;
 
       const envelope = document.getElementById("envelope");
       const overlay = document.getElementById("envelope-overlay");
+      const sealRect = document.querySelector(".wax-seal").getBoundingClientRect();
 
-      // Animación del sobre
+      // Animación del sobre + destellos dorados
       envelope.classList.add("open");
+      launchSparkles(sealRect.left + sealRect.width / 2, sealRect.top + sealRect.height / 2);
 
-      // Reproducir música al hacer clic en el sobre (evita bloqueo de autoplay en celulares)
+      // Reproducir música al hacer clic en el sobre
       music.volume = 0.6;
       music.play().then(() => {
         musicBtn.classList.add("playing");
         musicBtn.textContent = "♫";
       }).catch(() => {
-        // Si el navegador llegara a bloquearlo, el botón queda listo para activarla
         musicBtn.textContent = "♪";
       });
 
-      // Mostrar invitación después de abrir la solapa
+      // Mostrar invitación después de que la tarjeta se deslice
       setTimeout(() => {
         document.body.classList.add("opened");
         overlay.classList.add("hidden");
-      }, 950);
+      }, 1350);
     }
 
     function toggleMusic() {
