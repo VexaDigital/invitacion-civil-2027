@@ -29,13 +29,13 @@
     :root {
       --bg: #f9fbf8;
       --surface: #ffffff;
-      --primary: #4f5d4e;        /* Verde salvia elegante */
-      --accent: #b89b6b;         /* Dorado suave */
+      --primary: #4f5d4e;
+      --accent: #b89b6b;
       --accent-light: #e0c99d;
-      --pastel-1: #e4efe3;       /* Verde claro pastel muy suave */
-      --pastel-2: #cfe0cf;       /* Verde pastel base */
-      --pastel-3: #bdd2bc;       /* Verde pastel medio */
-      --pastel-4: #a8c1a7;       /* Verde pastel sombra */
+      --pastel-1: #e4efe3;
+      --pastel-2: #cfe0cf;
+      --pastel-3: #bdd2bc;
+      --pastel-4: #a8c1a7;
       --text: #2e2e2e;
       --muted: #676d66;
       --border: #dfe7de;
@@ -71,14 +71,26 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
+      transition: opacity 0.85s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
     }
 
     #envelope-overlay.hidden {
       opacity: 0;
-      transform: scale(1.06);
+      transform: scale(1.12);
       visibility: hidden;
       pointer-events: none;
+    }
+
+    .envelope-header {
+      text-align: center;
+      transition: opacity 0.45s ease, transform 0.55s ease;
+      margin-bottom: 34px;
+    }
+
+    #envelope-overlay.opening .envelope-header,
+    #envelope-overlay.opening .envelope-hint {
+      opacity: 0;
+      transform: translateY(-14px);
     }
 
     .envelope-subtitle {
@@ -95,13 +107,10 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: 34px;
       color: var(--primary);
-      margin-bottom: 34px;
-      text-align: center;
       font-weight: 600;
       letter-spacing: 0.5px;
     }
 
-    /* Contenedor con ligera flotación en reposo */
     .envelope-wrapper {
       position: relative;
       width: min(92vw, 360px);
@@ -121,7 +130,6 @@
       animation: none;
     }
 
-    /* Sombra difusa en el piso */
     .envelope-shadow {
       position: absolute;
       bottom: -22px;
@@ -138,7 +146,6 @@
       opacity: 0.4;
     }
 
-    /* Cuerpo base del sobre */
     .envelope-base {
       position: relative;
       width: 100%;
@@ -146,10 +153,9 @@
       background: linear-gradient(160deg, var(--pastel-3), var(--pastel-4));
       border-radius: 10px;
       box-shadow: 0 24px 55px rgba(56, 78, 55, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-      overflow: hidden;
+      overflow: visible;
     }
 
-    /* Tarjeta interior */
     .envelope-card {
       position: absolute;
       left: 6%;
@@ -203,7 +209,6 @@
       letter-spacing: 1px;
     }
 
-    /* Solapas laterales e inferior */
     .envelope-front {
       position: absolute;
       inset: 0;
@@ -235,7 +240,6 @@
       box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.6);
     }
 
-    /* Solapa superior con giro 3D */
     .envelope-flap {
       position: absolute;
       top: 0;
@@ -246,7 +250,7 @@
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
       transform: rotateX(0deg);
-      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.35s;
+      transition: transform 0.72s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.05s linear 0.32s;
       z-index: 4;
       filter: drop-shadow(0 6px 10px rgba(56, 78, 55, 0.16));
       border-top-left-radius: 10px;
@@ -259,10 +263,10 @@
     }
 
     .envelope-wrapper.open .envelope-card {
-      transform: translateY(-56%) scale(1.03);
+      transform: translateY(-58%) scale(1.03);
+      z-index: 4;
     }
 
-    /* Sello dorado con brillo */
     .wax-seal {
       position: absolute;
       top: 52%;
@@ -276,7 +280,6 @@
       font-family: 'Cormorant Garamond', serif;
       font-size: 21px;
       font-weight: 600;
-      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -324,6 +327,7 @@
       color: var(--primary);
       font-weight: 500;
       opacity: 0.85;
+      transition: opacity 0.45s ease, transform 0.55s ease;
       animation: blinkHint 2.2s ease-in-out infinite;
     }
 
@@ -332,14 +336,41 @@
       50% { opacity: 1; }
     }
 
-    /* Partículas doradas al abrir */
+    /* ================= HUMO Y DESTELLOS ================= */
+    .smoke-puff {
+      position: fixed;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10001;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(232, 242, 231, 0.36) 48%, rgba(232, 242, 231, 0) 75%);
+      filter: blur(14px);
+      transform: translate(-50%, -50%) scale(0.35);
+      animation: smokeRise var(--dur, 2.2s) cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    @keyframes smokeRise {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+      }
+      22% {
+        opacity: 0.85;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% - var(--sy, 220px))) scale(var(--sc, 2.8)) rotate(var(--rot, 25deg));
+      }
+    }
+
     .sparkle {
       position: fixed;
       width: 7px;
       height: 7px;
       border-radius: 50%;
       pointer-events: none;
-      z-index: 10000;
+      z-index: 10002;
       animation: flyParticle 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
@@ -354,6 +385,22 @@
       }
     }
 
+    /* Cortina de transición hacia la invitación */
+    #page-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.96) 0%, rgba(231, 241, 230, 0.92) 55%, rgba(249, 251, 248, 0.98) 100%);
+      backdrop-filter: blur(12px);
+      transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #page-transition.active {
+      opacity: 1;
+    }
+
     /* ================= INVITACIÓN ================= */
     .container {
       max-width: 540px;
@@ -363,11 +410,24 @@
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
       overflow: hidden;
       opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.9s ease 0.15s, transform 0.9s ease 0.15s;
+      transform: translateY(28px) scale(0.985);
+      filter: blur(8px);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), filter 1s ease;
     }
 
     body.opened .container {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
       opacity: 1;
       transform: translateY(0);
     }
@@ -459,7 +519,6 @@
       line-height: 1.5;
     }
 
-    /* Contador */
     .countdown {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -492,7 +551,6 @@
       margin-top: 6px;
     }
 
-    /* Tarjetas de detalles y testigos */
     .detail-card {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -537,7 +595,6 @@
       line-height: 1.3;
     }
 
-    /* Itinerario */
     .timeline {
       position: relative;
       text-align: left;
@@ -591,7 +648,6 @@
       color: var(--muted);
     }
 
-    /* Botones */
     .btn {
       display: inline-block;
       margin-top: 20px;
@@ -620,7 +676,6 @@
       color: var(--primary);
     }
 
-    /* Botón flotante de música */
     #music-btn {
       position: fixed;
       bottom: 20px;
@@ -670,10 +725,15 @@
 </head>
 <body>
 
+  <!-- ================= TRANSICIÓN ENTRE SOBRE E INVITACIÓN ================= -->
+  <div id="page-transition"></div>
+
   <!-- ================= SOBRE INTERACTIVO ================= -->
   <div id="envelope-overlay">
-    <div class="envelope-subtitle">Estás invitado</div>
-    <div class="envelope-title">Nuestra Boda Civil</div>
+    <div class="envelope-header">
+      <div class="envelope-subtitle">Estás invitado</div>
+      <div class="envelope-title">Nuestra Boda Civil</div>
+    </div>
 
     <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
       <div class="envelope-shadow"></div>
@@ -697,7 +757,6 @@
   </div>
 
   <!-- ================= MÚSICA DE FONDO ================= -->
-  <!-- Cuando elijan su canción, súbela al repo como cancion.mp3 y cambia el src -->
   <audio id="bg-music" loop preload="auto">
     <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3" type="audio/mpeg" />
   </audio>
@@ -707,8 +766,7 @@
   <main class="container">
     <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" alt="Boda Civil" class="header-img" />
 
-    <!-- Portada -->
-    <header class="hero">
+    <header class="hero reveal">
       <div class="badge">Save the Date · Boda Civil</div>
       <h1 class="names">
         Fernanda <span class="ampersand">&amp;</span> César
@@ -717,8 +775,7 @@
       <div class="date-pill">Marzo 2027</div>
     </header>
 
-    <!-- Mensaje y contador -->
-    <section>
+    <section class="reveal">
       <p class="quote">
         “Comenzamos una nueva etapa juntos y nos encantaría compartir este momento tan especial contigo.”
       </p>
@@ -742,8 +799,7 @@
       </div>
     </section>
 
-    <!-- Detalles del evento -->
-    <section>
+    <section class="reveal">
       <h2 class="section-title">Detalles del Evento</h2>
 
       <div class="detail-card">
@@ -764,8 +820,7 @@
       </div>
     </section>
 
-    <!-- Testigos -->
-    <section>
+    <section class="reveal">
       <h2 class="section-title">Nuestros Testigos</h2>
       <p class="detail-note">Quienes nos acompañan y dan fe de nuestra unión.</p>
 
@@ -784,8 +839,7 @@
       </div>
     </section>
 
-    <!-- Itinerario -->
-    <section>
+    <section class="reveal">
       <h2 class="section-title">Itinerario</h2>
       <p class="detail-note">Horarios tentativos · Se confirmarán junto con la fecha exacta.</p>
 
@@ -816,8 +870,7 @@
       </div>
     </section>
 
-    <!-- Confirmación -->
-    <section>
+    <section class="reveal">
       <h2 class="section-title">Confirmación</h2>
       <p class="detail-note">
         Tu presencia es nuestro mejor regalo. Cuando confirmemos la fecha exacta podrás apartar tu lugar aquí.
@@ -832,7 +885,7 @@
       </a>
     </section>
 
-    <footer>
+    <footer class="reveal">
       Con cariño, <strong>Fernanda &amp; César</strong> · 2027
     </footer>
   </main>
@@ -840,17 +893,43 @@
   <script>
     const music = document.getElementById("bg-music");
     const musicBtn = document.getElementById("music-btn");
+    const transitionLayer = document.getElementById("page-transition");
     let opened = false;
+
+    function launchSmoke(originX, originY) {
+      for (let i = 0; i < 14; i++) {
+        const puff = document.createElement("span");
+        puff.className = "smoke-puff";
+        const offsetX = (Math.random() - 0.5) * 160;
+        const sx = (Math.random() - 0.5) * 150 + "px";
+        const sy = 150 + Math.random() * 190 + "px";
+        const sc = (2.1 + Math.random() * 1.9).toFixed(2);
+        const rot = ((Math.random() - 0.5) * 70).toFixed(0) + "deg";
+        const dur = (1.8 + Math.random() * 1.1).toFixed(2) + "s";
+
+        puff.style.left = (originX + offsetX) + "px";
+        puff.style.top = (originY - 25) + "px";
+        puff.style.setProperty("--sx", sx);
+        puff.style.setProperty("--sy", sy);
+        puff.style.setProperty("--sc", sc);
+        puff.style.setProperty("--rot", rot);
+        puff.style.setProperty("--dur", dur);
+        puff.style.animationDelay = (i * 0.065) + "s";
+
+        document.body.appendChild(puff);
+        setTimeout(() => puff.remove(), 3100);
+      }
+    }
 
     function launchSparkles(originX, originY) {
       const colors = ["#b89b6b", "#e0c99d", "#ffffff", "#9bb59a", "#d4b886"];
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 26; i++) {
         const dot = document.createElement("span");
         dot.className = "sparkle";
-        const angle = (Math.PI * 2 * i) / 24 + Math.random() * 0.25;
-        const distance = 70 + Math.random() * 140;
+        const angle = (Math.PI * 2 * i) / 26 + Math.random() * 0.25;
+        const distance = 70 + Math.random() * 150;
         const dx = Math.cos(angle) * distance + "px";
-        const dy = Math.sin(angle) * distance - 40 + "px";
+        const dy = Math.sin(angle) * distance - 50 + "px";
         dot.style.left = originX + "px";
         dot.style.top = originY + "px";
         dot.style.background = colors[i % colors.length];
@@ -861,6 +940,24 @@
       }
     }
 
+    function setupScrollReveal() {
+      const els = document.querySelectorAll(".reveal");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      }, { threshold: 0.12 });
+
+      els.forEach((el, idx) => {
+        if (idx < 2) {
+          setTimeout(() => el.classList.add("visible"), 220 + idx * 140);
+        }
+        observer.observe(el);
+      });
+    }
+
     function openInvitation() {
       if (opened) return;
       opened = true;
@@ -868,12 +965,15 @@
       const envelope = document.getElementById("envelope");
       const overlay = document.getElementById("envelope-overlay");
       const sealRect = document.querySelector(".wax-seal").getBoundingClientRect();
+      const centerX = sealRect.left + sealRect.width / 2;
+      const centerY = sealRect.top + sealRect.height / 2;
 
-      // Animación del sobre + destellos dorados
+      overlay.classList.add("opening");
       envelope.classList.add("open");
-      launchSparkles(sealRect.left + sealRect.width / 2, sealRect.top + sealRect.height / 2);
 
-      // Reproducir música al hacer clic en el sobre
+      launchSmoke(centerX, centerY);
+      launchSparkles(centerX, centerY);
+
       music.volume = 0.6;
       music.play().then(() => {
         musicBtn.classList.add("playing");
@@ -882,11 +982,20 @@
         musicBtn.textContent = "♪";
       });
 
-      // Mostrar invitación después de que la tarjeta se deslice
+      // Transición de niebla/luz hacia la invitación
+      setTimeout(() => {
+        transitionLayer.classList.add("active");
+      }, 950);
+
       setTimeout(() => {
         document.body.classList.add("opened");
         overlay.classList.add("hidden");
+        setupScrollReveal();
       }, 1350);
+
+      setTimeout(() => {
+        transitionLayer.classList.remove("active");
+      }, 1950);
     }
 
     function toggleMusic() {
@@ -901,7 +1010,6 @@
       }
     }
 
-    // Fecha tentativa: 1 de marzo de 2027
     const targetDate = new Date("2027-03-01T12:00:00-06:00").getTime();
 
     function updateCountdown() {
